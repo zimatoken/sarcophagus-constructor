@@ -3,44 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Оффлайн-конструктор проектных саркофагов: фиксируй контекст, решения, риски и передавай проект между AI без потери управления.">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="description" content="Конструктор Саркофагов — система фиксации контекста и передачи проекта">
     <title>Конструктор Саркофагов v2.4.0</title>
     <link rel="icon" type="image/png" href="assets/favicon.png">
-    <link rel="apple-touch-icon" href="assets/sarcophagus-logo.png">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="knowledge-os.css">
 </head>
 <body>
+    <div class="app-shell">
+        <aside class="app-sidebar" aria-label="Основная навигация">
+            <a class="sidebar-brand" href="#wizard" aria-label="Саркофаг Конструктор — начало">
+                <img src="assets/sarcophagus-logo.webp" alt="" width="42" height="42">
+                <span><strong>SARCOPHAGUS</strong><small>CONSTRUCTOR</small></span>
+            </a>
+            <nav class="sidebar-nav">
+                <a class="sidebar-link" href="universal-constructor.html">
+                    <span class="sidebar-icon" aria-hidden="true">◎</span>
+                    <span>Universal Constructor</span>
+                </a>
+                <button class="sidebar-link active" type="button" data-shell-click="modeNormal" aria-pressed="true">
+                    <span class="sidebar-icon" aria-hidden="true">◈</span>
+                    <span>Конструктор</span>
+                </button>
+                <button class="sidebar-link" type="button" data-shell-click="modeDiagnost" aria-pressed="false">
+                    <span class="sidebar-icon" aria-hidden="true">⌕</span>
+                    <span>Диагност</span>
+                </button>
+                <a class="sidebar-link" href="#importExport">
+                    <span class="sidebar-icon" aria-hidden="true">⇄</span>
+                    <span>Импорт и экспорт</span>
+                </a>
+            </nav>
+            <div class="sidebar-section-label">В РАЗРАБОТКЕ</div>
+            <div class="sidebar-link deferred-link" aria-disabled="true">
+                <span class="sidebar-icon" aria-hidden="true">◇</span>
+                <span>База знаний</span>
+                <small>позже</small>
+            </div>
+            <div class="sidebar-link deferred-link" aria-disabled="true">
+                <span class="sidebar-icon" aria-hidden="true">⌁</span>
+                <span>Доказательства</span>
+                <small>позже</small>
+            </div>
+            <button id="modeKnowledgeOS" class="sidebar-link" type="button" data-shell-click="modeKnowledgeOS" aria-pressed="false">
+                <span class="sidebar-icon" aria-hidden="true">✦</span>
+                <span>Knowledge OS</span>
+            </button>
+            <div class="sidebar-link deferred-link" aria-disabled="true">
+                <span class="sidebar-icon" aria-hidden="true">◷</span>
+                <span>История</span>
+                <small>позже</small>
+            </div>
+            <div class="sidebar-local">
+                <span class="local-dot" aria-hidden="true"></span>
+                <span>Локальное хранение</span>
+            </div>
+        </aside>
+        <div class="app-main">
     <div class="container">
         <header>
-            <h1 class="brand-title"><img class="app-logo" src="assets/sarcophagus-logo.webp" alt="Логотип Конструктора Саркофагов"> <span>Конструктор Саркофагов <small>v2.4.0</small></span></h1>
-            <p class="subtitle">Система фиксации контекста и передачи проекта · Руль у тебя</p>
-            <div class="utility-bar">
-                <span id="saveStatus" role="status" aria-live="polite">Черновик хранится локально на этом устройстве</span>
-                <div class="utility-actions">
-                    <button id="btnExportJSON" class="btn btn-small btn-secondary" type="button">Экспорт JSON</button>
-                    <button id="btnImportJSON" class="btn btn-small btn-secondary" type="button">Импорт JSON</button>
-                    <input id="importJSONFile" type="file" accept="application/json,.json" hidden>
+            <div class="header-content">
+                <img src="assets/sarcophagus-logo.webp" alt="Логотип" class="header-logo" width="48" height="48">
+                <div>
+                    <h1>Конструктор Саркофагов v2.4.0</h1>
+                    <p class="subtitle">Система фиксации контекста и передачи проекта · Руль у тебя</p>
                 </div>
             </div>
             
-            <!-- Переключатель режимов -->
-            <div class="mode-switcher">
-                <button id="modeNormal" class="mode-btn active" type="button" aria-pressed="true">🔧 Обычный режим</button>
-                <button id="modeDiagnost" class="mode-btn" type="button" aria-pressed="false">🚨 Диагност</button>
+            <div class="header-controls" id="importExport">
+                <span id="saveStatus" class="save-status">Черновик хранится локально на этом устройстве</span>
+                <div class="header-buttons">
+                    <button id="btnHelp" class="btn btn-secondary" onclick="showHelpModal()">❓ Помощь</button>
+                    <button id="btnExportJSON" class="btn btn-secondary">Экспорт JSON</button>
+                    <button id="btnImportJSON" class="btn btn-secondary">Импорт JSON</button>
+                    <input type="file" id="importJSONFile" accept=".json" style="display: none;">
+                </div>
             </div>
-            
-            <div class="progress-bar">
-                <div class="progress" id="progress"></div>
-            </div>
-            <p class="stage-indicator" id="stageIndicator">Этап 0 / 4</p>
         </header>
+
+        <div class="mode-switcher">
+            <button id="modeNormal" class="mode-btn active" aria-pressed="true">🚀 Быстрый старт</button>
+            <button id="modeDiagnost" class="mode-btn" aria-pressed="false">🚨 Диагност</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <p class="stage-indicator" id="stageIndicator">Шаг 1 из 5: Выберите тип проекта</p>
 
         <!-- РЕЖИМ ДИАГНОСТА -->
         <section id="diagnostMode" style="display:none;">
             <h2>🚨 Что случилось?</h2>
-            <p class="hint">Опиши проблему или ситуацию. Локальный диагностический алгоритм подберёт предварительные рекомендации по ключевым словам — это не AI и не экспертное заключение. Проверь предложения перед применением.</p>
-            <textarea id="diagnostInput" rows="6" placeholder="Например: 'Пользователи скачивают игру, но бросают через 5 минут' или 'Хочу сделать сайт, но не знаю с чего начать'"></textarea>
+            <p class="hint">
+                Опиши проблему или ситуацию. Локальный диагностический алгоритм подберёт предварительные рекомендации по ключевым словам — это не AI и не экспертное заключение. Проверь предложения перед применением.
+            </p>
+            <textarea id="diagnostInput" rows="6" placeholder="Например: Пользователи скачивают игру, но бросают через 5 минут"></textarea>
             <button id="btnDiagnostAnalyze" class="btn btn-success" style="width:100%; margin-top:16px;">🔍 Анализировать и заполнить</button>
             
             <div id="diagnostResult" style="margin-top:24px; display:none;">
@@ -58,88 +115,369 @@
         <footer class="controls">
             <button id="btnBack" class="btn btn-secondary" disabled>← Назад</button>
             <button id="btnNext" class="btn btn-primary">Далее →</button>
-            <button id="btnGenerate" class="btn btn-success" style="display:none;">🎯 Сгенерировать</button>
+            <button id="btnGenerate" class="btn btn-success" style="display:none;">✅ Создать</button>
         </footer>
 
+        <!-- РЕЗУЛЬТАТ -->
         <section id="result" style="display:none;">
-            <h2>📦 SHORT CAPSULE</h2>
-            <pre id="shortCapsule"></pre>
-            <h2>📜 FULL SARCOPHAGUS</h2>
-            <pre id="fullSarcophagus"></pre>
-            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
-                <button id="btnCopyShort" class="btn btn-secondary" type="button">Копировать SHORT</button>
-                <button id="btnDownloadShort" class="btn btn-primary" type="button">💾 Скачать SHORT</button>
-                <button id="btnCopyFull" class="btn btn-secondary" type="button">Копировать FULL</button>
-                <button id="btnDownloadFull" class="btn btn-success" type="button">📜 Скачать FULL</button>
-                <button id="btnExportJSONResult" class="btn btn-secondary" type="button">Экспорт проекта JSON</button>
-                <button id="btnRestart" class="btn btn-secondary">🔄 Новый саркофаг</button>
+            <div class="export-center">
+                <h2>📦 Экспорт и скачивание</h2>
+                <p class="export-description">Выберите формат для сохранения вашего саркофага</p>
+                
+                <div class="export-grid">
+                    <div class="export-card">
+                        <div class="export-icon">📦</div>
+                        <h3>SHORT CAPSULE <span class="tooltip-icon" data-tooltip="Краткая сводка проекта для быстрого ознакомления. Содержит только ключевую информацию.">❓</span></h3>
+                        <p>Краткая сводка проекта для быстрого ознакомления</p>
+                        <div class="export-actions">
+                            <button id="btnCopyShort" class="btn btn-secondary btn-small">📋 Копировать</button>
+                            <button id="btnDownloadShort" class="btn btn-primary btn-small">💾 Скачать</button>
+                        </div>
+                    </div>
+                    
+                    <div class="export-card">
+                        <div class="export-icon">📜</div>
+                        <h3>FULL SARCOPHAGUS <span class="tooltip-icon" data-tooltip="Полная документация проекта со всеми деталями, модулями и контекстом.">❓</span></h3>
+                        <p>Полная документация проекта со всеми деталями</p>
+                        <div class="export-actions">
+                            <button id="btnCopyFull" class="btn btn-secondary btn-small">📋 Копировать</button>
+                            <button id="btnDownloadFull" class="btn btn-success btn-small">💾 Скачать</button>
+                        </div>
+                    </div>
+                    
+                    <div class="export-card">
+                        <div class="export-icon">📄</div>
+                        <h3>JSON PROJECT <span class="tooltip-icon" data-tooltip="Структурированный JSON для импорта в другие инструменты или резервной копии.">❓</span></h3>
+                        <p>Структурированный JSON для импорта в другие инструменты</p>
+                        <div class="export-actions">
+                            <button id="btnExportJSONResult" class="btn btn-secondary btn-small">💾 Скачать JSON</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="btnRestart" class="btn btn-secondary" style="margin-top:24px;">🔄 Новый саркофаг</button>
+        </section>
+
+        <!-- РЕЖИМ KNOWLEDGE OS -->
+        <section id="knowledgeOSMode" style="display:none;">
+            <div class="ko-shell">
+                <aside class="ko-sidebar">
+                    <div class="ko-brand">
+                        <div class="ko-mark">✦</div>
+                        <h1>Knowledge OS</h1>
+                        <small>SARCOPHAGUS v3.0</small>
+                    </div>
+                    <nav class="ko-nav">
+                        <button class="ko-nav-btn ko-active" data-ko-page="home">⌂ Обзор</button>
+                        <button class="ko-nav-btn" data-ko-page="project">▤ Паспорт</button>
+                        <button class="ko-nav-btn" data-ko-page="modules">✣ Модули</button>
+                        <button class="ko-nav-btn" data-ko-page="knowledge">◈ Знания</button>
+                        <button class="ko-nav-btn" data-ko-page="evidence">◐ Доказательства</button>
+                        <button class="ko-nav-btn" data-ko-page="history">◷ История</button>
+                        <button class="ko-nav-btn" data-ko-page="export">⇧ Экспорт</button>
+                        <button class="ko-nav-btn" data-ko-page="settings">⚙ Настройки</button>
+                    </nav>
+                    <div class="ko-local">
+                        <span class="ko-dot"></span>
+                        <b>Local-first</b>
+                    </div>
+                </aside>
+                <main class="ko-main">
+                    <div class="ko-top">
+                        <div>
+                            <div class="ko-eyebrow">YOUR KNOWLEDGE. ORGANIZED. CONNECTED. YOURS.</div>
+                            <div class="ko-headline">Сохраняем смысл.<br><span>Передаём интеллект.</span></div>
+                            <div class="ko-sub">Универсальный конструктор проверяемых паспортов проектов и автономных саркофагов знаний.</div>
+                        </div>
+                        <div class="ko-actions">
+                            <button class="ko-btn ko-secondary" id="ko-importBtn">Импорт JSON</button>
+                            <button class="ko-btn" id="ko-saveBtn">Сохранить</button>
+                            <input id="ko-fileInput" type="file" accept=".json,application/json" class="ko-hidden">
+                        </div>
+                    </div>
+                    <div class="ko-steps">
+                        <span class="ko-step ko-active">01 · Проект</span>
+                        <span class="ko-step">02 · Знания</span>
+                        <span class="ko-step">03 · Проверка</span>
+                        <span class="ko-step">04 · Экспорт</span>
+                    </div>
+
+                    <!-- HOME PAGE -->
+                    <div id="ko-page-home" class="ko-page">
+                        <div class="ko-grid">
+                            <div class="ko-card ko-span8">
+                                <h2>Карта знаний</h2>
+                                <div class="ko-muted ko-small">Связанные сущности проекта — визуальная схема текущего рабочего пространства</div>
+                                <div class="ko-graph"></div>
+                                <div class="ko-notice">Граф сейчас демонстрирует структуру ядра. Реальные связи между объектами будут формироваться по мере заполнения данных.</div>
+                            </div>
+                            <div class="ko-card ko-span4">
+                                <h2>Состояние саркофага</h2>
+                                <div class="ko-stat" id="ko-completion">0%</div>
+                                <div class="ko-muted ko-small">Заполнение базового паспорта</div>
+                                <div class="ko-statrow">
+                                    <div>
+                                        <div class="ko-stat" id="ko-moduleCount">0</div>
+                                        <div class="ko-muted ko-small">Модулей включено</div>
+                                    </div>
+                                    <div>
+                                        <div class="ko-stat" id="ko-evidenceCount">0</div>
+                                        <div class="ko-muted ko-small">Доказательств</div>
+                                    </div>
+                                </div>
+                                <div style="margin-top:20px">
+                                    <button class="ko-btn" onclick="KOgo('project')">Продолжить сборку →</button>
+                                </div>
+                            </div>
+                            <div class="ko-card ko-span6">
+                                <h2>Быстрый захват</h2>
+                                <div class="ko-muted ko-small">Запиши мысль, решение или факт — классификацию можно уточнить позже.</div>
+                                <textarea id="ko-quickNote" class="ko-textarea" placeholder="Идея, факт, решение, риск или вопрос..."></textarea>
+                                <div class="ko-actions">
+                                    <select id="ko-quickKind" class="ko-select" style="max-width:190px">
+                                        <option value="FACT">Факт</option>
+                                        <option value="DECISION">Решение</option>
+                                        <option value="ASSUMPTION">Гипотеза</option>
+                                        <option value="UNKNOWN">Неизвестное</option>
+                                        <option value="PLAN">План</option>
+                                        <option value="REQUIREMENT">Требование</option>
+                                        <option value="CONSTRAINT">Ограничение</option>
+                                        <option value="RISK">Риск</option>
+                                        <option value="QUESTION">Вопрос</option>
+                                    </select>
+                                    <button class="ko-btn" id="ko-addNote">Добавить в знания</button>
+                                </div>
+                            </div>
+                            <div class="ko-card ko-span6">
+                                <h2>Золотые правила</h2>
+                                <p class="ko-muted">01 · Факт отдельно от плана.</p>
+                                <p class="ko-muted">02 · Нет доказательства — нет статуса «проверено».</p>
+                                <p class="ko-muted">03 · Неизвестное честно маркируется.</p>
+                                <p class="ko-muted">04 · Исходные данные не удаляются при экспорте.</p>
+                                <p class="ko-muted">05 · Окончательное решение остаётся за владельцем.</p>
+                            </div>
+                            <div class="ko-card ko-span12">
+                                <h2>Последние записи</h2>
+                                <div id="ko-recent" class="ko-muted ko-small">Пока нет записей. Используй быстрый захват или открой паспорт проекта.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PROJECT PAGE -->
+                    <div id="ko-page-project" class="ko-page ko-hidden">
+                        <div class="ko-card">
+                            <h2>01 · Паспорт проекта</h2>
+                            <p class="ko-muted ko-small">Заполняй известное. Неизвестное не нужно выдумывать.</p>
+                            <div class="ko-row">
+                                <div>
+                                    <label class="ko-label">Название проекта</label>
+                                    <input class="ko-input" data-ko-field="name" placeholder="Например: Sarcophagus Constructor">
+                                </div>
+                                <div>
+                                    <label class="ko-label">Версия</label>
+                                    <input class="ko-input" data-ko-field="version" placeholder="3.0.0">
+                                </div>
+                            </div>
+                            <div class="ko-row">
+                                <div>
+                                    <label class="ko-label">Тип проекта</label>
+                                    <select class="ko-select" data-ko-field="type">
+                                        <option value="A">A · Программный продукт</option>
+                                        <option value="B">B · Бизнес / организация</option>
+                                        <option value="C">C · Исследование / знания</option>
+                                        <option value="D">D · Личный / смешанный проект</option>
+                                        <option value="UNIVERSAL">Universal · Смешанный профиль</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="ko-label">Статус</label>
+                                    <select class="ko-select" data-ko-field="status">
+                                        <option>В разработке</option>
+                                        <option>Работает</option>
+                                        <option>Планируется</option>
+                                        <option>Приостановлен</option>
+                                        <option>Завершён</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <label class="ko-label">Миссия и назначение</label>
+                            <textarea class="ko-textarea" data-ko-field="mission" placeholder="Для кого проект, какую проблему решает и какой результат даёт?"></textarea>
+                            <label class="ko-label">Принципы и ограничения</label>
+                            <textarea class="ko-textarea" data-ko-field="principles" placeholder="Что обязательно соблюдать? Что запрещено менять?"></textarea>
+                            <label class="ko-label">Текущее состояние — только подтверждённые факты</label>
+                            <textarea class="ko-textarea" data-ko-field="currentState" placeholder="Что реально существует и проверено сейчас?"></textarea>
+                            <label class="ko-label">Архитектура и ключевые компоненты</label>
+                            <textarea class="ko-textarea" data-ko-field="architecture" placeholder="Слои, модули, связи, границы"></textarea>
+                            <label class="ko-label">Технологический стек</label>
+                            <textarea class="ko-textarea" data-ko-field="techStack" placeholder="Языки, платформы, инструменты и версии"></textarea>
+                            <label class="ko-label">Следующие действия</label>
+                            <textarea class="ko-textarea" data-ko-field="nextSteps" placeholder="Что делать дальше?"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- MODULES PAGE -->
+                    <div id="ko-page-modules" class="ko-page ko-hidden">
+                        <div class="ko-card">
+                            <h2>02 · Реестр модулей знаний</h2>
+                            <p class="ko-muted ko-small">Выбирай применимые модули. Неактуальные не нужно заполнять ради количества.</p>
+                            <div class="ko-modulelist" id="ko-moduleList"></div>
+                        </div>
+                    </div>
+
+                    <!-- KNOWLEDGE PAGE -->
+                    <div id="ko-page-knowledge" class="ko-page ko-hidden">
+                        <div class="ko-card">
+                            <h2>03 · Знания</h2>
+                            <p class="ko-muted ko-small">Все знания с эпистемическим статусом. Факт отдельно от плана.</p>
+                            <label class="ko-label">Тип знания</label>
+                            <select id="ko-newKind" class="ko-select">
+                                <option value="FACT">FACT — Факт</option>
+                                <option value="ASSUMPTION">ASSUMPTION — Гипотеза</option>
+                                <option value="PLAN">PLAN — План</option>
+                                <option value="UNKNOWN">UNKNOWN — Неизвестное</option>
+                                <option value="DECISION">DECISION — Решение</option>
+                                <option value="REQUIREMENT">REQUIREMENT — Требование</option>
+                                <option value="CONSTRAINT">CONSTRAINT — Ограничение</option>
+                                <option value="RISK">RISK — Риск</option>
+                                <option value="QUESTION">QUESTION — Вопрос</option>
+                            </select>
+                            <label class="ko-label">Содержание знания</label>
+                            <textarea id="ko-newKnowledge" class="ko-textarea" placeholder="Опиши факт, гипотезу, план или решение..."></textarea>
+                            <button class="ko-btn" id="ko-addKnowledge">Добавить знание</button>
+                            <div id="ko-knowledgeList" style="margin-top:18px"></div>
+                        </div>
+                    </div>
+
+                    <!-- EVIDENCE PAGE -->
+                    <div id="ko-page-evidence" class="ko-page ko-hidden">
+                        <div class="ko-card">
+                            <h2>04 · Доказательства и происхождение</h2>
+                            <p class="ko-muted ko-small">Запись знания отделена от подтверждения. Добавляй источник, дату и результат проверки.</p>
+                            <label class="ko-label">Утверждение / что подтверждаем</label>
+                            <input id="ko-evClaim" class="ko-input" placeholder="Например: npm test завершился успешно">
+                            <div class="ko-row">
+                                <div>
+                                    <label class="ko-label">Тип доказательства</label>
+                                    <select id="ko-evType" class="ko-select">
+                                        <option>Тест</option>
+                                        <option>Файл / исходный код</option>
+                                        <option>Коммит</option>
+                                        <option>Наблюдение</option>
+                                        <option>Официальный источник</option>
+                                        <option>Решение владельца</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="ko-label">Ссылка / путь / идентификатор</label>
+                                    <input id="ko-evSource" class="ko-input" placeholder="Путь, URL, commit hash...">
+                                </div>
+                            </div>
+                            <label class="ko-label">Результат и ограничения</label>
+                            <textarea id="ko-evResult" class="ko-textarea" placeholder="Что именно доказано? Что не доказано?"></textarea>
+                            <button class="ko-btn" id="ko-addEvidence">Добавить доказательство</button>
+                            <div id="ko-evidenceList" style="margin-top:18px"></div>
+                        </div>
+                    </div>
+
+                    <!-- HISTORY PAGE -->
+                    <div id="ko-page-history" class="ko-page ko-hidden">
+                        <div class="ko-card">
+                            <h2>05 · История и версии</h2>
+                            <p class="ko-muted">История изменений и версий саркофага. Полная история пока не реализована — сохраняется только текущая версия.</p>
+                            <div class="ko-notice">
+                                <strong>Ограничение:</strong> Полная система ревизий (Revision entity) определена в архитектуре, но ещё не реализована в интерфейсе. Сейчас сохраняется только текущее состояние с метаданными версии.
+                            </div>
+                            <div style="margin-top:18px">
+                                <label class="ko-label">Текущая версия схемы</label>
+                                <input id="ko-schemaVersion" class="ko-input" readonly value="1.0">
+                                <label class="ko-label">Версия конструктора</label>
+                                <input id="ko-constructorVersion" class="ko-input" readonly value="3.0.0">
+                                <label class="ko-label">Дата создания</label>
+                                <input id="ko-createdAt" class="ko-input" readonly>
+                                <label class="ko-label">Последнее обновление</label>
+                                <input id="ko-updatedAt" class="ko-input" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EXPORT PAGE -->
+                    <div id="ko-page-export" class="ko-page ko-hidden">
+                        <div class="ko-grid">
+                            <div class="ko-card ko-span12">
+                                <h2>06 · Сборка саркофага</h2>
+                                <p class="ko-muted ko-small">Экспортируй краткий контекст, полный паспорт и исходную структурированную модель.</p>
+                                <div class="ko-actions">
+                                    <button class="ko-btn" id="ko-shortBtn">SHORT CAPSULE.md</button>
+                                    <button class="ko-btn" id="ko-fullBtn">FULL SARCOPHAGUS.md</button>
+                                    <button class="ko-btn ko-secondary" id="ko-jsonBtn">KNOWLEDGE CORE.json</button>
+                                    <button class="ko-btn ko-secondary" id="ko-bundleBtn">Скачать комплект ZIP</button>
+                                </div>
+                            </div>
+                            <div class="ko-card ko-span6">
+                                <h2>SHORT CAPSULE</h2>
+                                <div id="ko-shortPreview" class="ko-output">Заполни паспорт, чтобы сформировать краткую капсулу.</div>
+                            </div>
+                            <div class="ko-card ko-span6">
+                                <h2>FULL SARCOPHAGUS</h2>
+                                <div id="ko-fullPreview" class="ko-output">Полный документ появится здесь.</div>
+                            </div>
+                            <div class="ko-card ko-span12">
+                                <div class="ko-notice">Контроль качества: экспорт формируется из введённых данных. Система не выполняет автоматическую проверку истинности фактов и не заявляет о восстановлении проекта без отдельного теста.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SETTINGS PAGE -->
+                    <div id="ko-page-settings" class="ko-page ko-hidden">
+                        <div class="ko-card">
+                            <h2>07 · Настройки и безопасность</h2>
+                            <p class="ko-muted">Режим: Local-first. Данные хранятся в localStorage текущего браузера.</p>
+                            <p class="ko-muted">JSON экспорт — резервная копия. ZIP комплект — переносимый набор файлов.</p>
+                            <button class="ko-btn ko-secondary" id="ko-resetBtn">Очистить локальный проект</button>
+                            <p class="ko-footer">Не включай пароли, API-ключи, токены, приватные ключи и иные секреты.</p>
+                        </div>
+                    </div>
+
+                    <div class="ko-footer">SARCOPHAGUS CONSTRUCTOR v3.0 · OBSIDIAN / ANTIQUE GOLD · OFFLINE-FIRST FOUNDATION</div>
+                </main>
             </div>
         </section>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <span class="footer-text">SARCOPHAGUS CONSTRUCTOR v2.4.0 · Local-first · Offline-first</span>
+                <span class="footer-text">Support destinations pending verification</span>
+            </div>
+        </footer>
+    </div>
+        </div>
     </div>
 
-    <!-- ===== БЛОК ПОДДЕРЖКИ (SOS v5.0 Pattern) ===== -->
-    <section class="support-section">
-        <h3 style="text-align: center; color: #f1f5f9; margin-bottom: 8px;">💎 Поддержать развитие Конструктора</h3>
-        <p style="text-align: center; color: #94a3b8; margin-bottom: 24px; font-size: 14px;">
-            Если инструмент помог сэкономить время — скажи спасибо. Это вдохновляет делать его лучше и быстрее.
-        </p>
-        
-        <div class="support-methods">
-            <button class="support-btn sbp" onclick="copySBP()">
-                <span class="btn-icon">🏦</span>
-                <span class="btn-text">
-                    <span class="btn-label">Перевод по СБП</span>
-                    <span class="btn-hint">Работает в любом банке РФ</span>
-                </span>
-            </button>
-            
-            <a href="https://www.tinkoff.ru/rm/YOUR_TINKOFF_LINK" target="_blank" rel="noopener noreferrer nofollow" class="support-btn tinkoff" onclick="trackSupport('tinkoff')">
-                <span class="btn-icon">💳</span>
-                <span class="btn-text">
-                    <span class="btn-label">Т-Банк (Тинькофф)</span>
-                    <span class="btn-hint">Для клиентов Т-Банка</span>
-                </span>
-            </a>
-            
-            <button class="support-btn evm" onclick="copyCrypto('evm')">
-                <span class="btn-icon">🔗</span>
-                <span class="btn-text">
-                    <span class="btn-label">USDT / ETH (EVM)</span>
-                    <span class="btn-hint">Ethereum, Base, Polygon, BNB</span>
-                </span>
-            </button>
-            
-            <button class="support-btn tron" onclick="copyCrypto('tron')">
-                <span class="btn-icon">⚡</span>
-                <span class="btn-text">
-                    <span class="btn-label">USDT TRC-20</span>
-                    <span class="btn-hint">Tron Network</span>
-                </span>
-            </button>
-            
-            <button class="support-btn bitcoin" onclick="copyCrypto('bitcoin')">
-                <span class="btn-icon">₿</span>
-                <span class="btn-text">
-                    <span class="btn-label">Bitcoin</span>
-                    <span class="btn-hint">BTC Network</span>
-                </span>
-            </button>
-            
-            <button class="support-btn solana" onclick="copyCrypto('solana')">
-                <span class="btn-icon">◎</span>
-                <span class="btn-text">
-                    <span class="btn-label">Solana</span>
-                    <span class="btn-hint">SOL / USDC</span>
-                </span>
-            </button>
-        </div>
-        
-        <div class="support-legal">
-            💎 Добровольное пожертвование на развитие open-source проекта. Услуги не оказываются, товар не поставляется. По вопросам: your.email@example.com
-        </div>
-    </section>
-
+    <!-- Подключаем библиотеку модулей перед логикой конструктора -->
+    <script src="vendor/jszip-3.10.1/jszip.min.js" onload="window.JSZipLoadFailed = false;" onerror="window.JSZipLoadFailed = true; console.error('Local JSZip 3.10.1 bundle failed to load');"></script>
     <script src="library-v2.js"></script>
     <script src="constructor-v2.js"></script>
+    <script src="knowledge-os.js"></script>
+    <script>
+        const shellNavItems = document.querySelectorAll('.sidebar-nav .sidebar-link');
+        shellNavItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (item.dataset.shellClick) {
+                    const target = document.getElementById(item.dataset.shellClick);
+                    if (target && target !== item) target.click();
+                }
+                shellNavItems.forEach(navItem => {
+                    navItem.classList.remove('active');
+                    navItem.removeAttribute('aria-current');
+                    if (navItem.tagName === 'BUTTON') navItem.setAttribute('aria-pressed', 'false');
+                });
+                item.classList.add('active');
+                if (item.tagName === 'BUTTON') item.setAttribute('aria-pressed', 'true');
+                else item.setAttribute('aria-current', 'page');
+            });
+        });
+    </script>
 </body>
 </html>
