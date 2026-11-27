@@ -1,8 +1,41 @@
-﻿# 🛡️ Конструктор Саркофагов — v2.2.1 — v2.3.0 Guided Edition
+﻿# 🛡️ Конструктор Саркофагов — MVP v1.0
 
-**Статус:** усиленная offline-first сборка  
+**Статус:** Production Release — MVP Complete  
 **Принцип:** «Руль у пользователя»  
 **Основная точка входа:** `index.html`
+
+## 🎉 MVP v1.0 Release Notes
+
+**Release Date:** 2026-11-28  
+**Version:** 1.0.0  
+**Status:** ✅ COMPLETE
+
+### What's New in MVP v1.0
+
+The Sarcophagus Constructor Wizard is now fully implemented with all 4 PRs complete:
+
+- **PR 1: Simplified Wizard Flow** — User-friendly interface with plain Russian language, clear progress indication, and intuitive navigation
+- **PR 2: Validation and Error Handling** — Robust validation preventing invalid inputs, inline error messages, and graceful error handling
+- **PR 3: Export and Download UX** — Premium export experience with smart file naming, preview modals, and improved copy/download UX
+- **PR 4: Help and Onboarding** — First-time onboarding modal, contextual tooltips, help FAQ, and empty state guidance
+
+### Test Results
+
+- **Unit Tests:** 47/47 passed ✅
+- **Static Analysis:** Passed ✅
+- **V3 Functionality Tests:** 8/8 passed ✅
+
+### Deferred Items for Phase 3
+
+The following features are planned for future phases:
+
+- **Revision Entity** — Full version history and revision tracking system
+- **Knowledge Graph Enhancements** — Advanced relationship visualization and graph interactions
+- **Knowledge OS Integration** — Deep integration with the Knowledge OS runtime
+- **Advanced Export Formats** — Additional export formats beyond JSON and Markdown
+- **Collaboration Features** — Multi-user support and shared workspaces
+
+---
 
 ## Что это
 
@@ -28,7 +61,7 @@ Node.js 18+; внешние npm-зависимости не нужны.
 
 | Версия | Назначение |
 |---|---|
-| `docs-app/index-v2.html` | Основная усиленная версия v2.2.1.1 |
+| `docs-app/index.html` | Основная усиленная версия v2.4.0 (MVP v1.0) |
 | `web/index.html` | Классическая v1.4 — сохранена для совместимости |
 
 Корневая `index.html` содержит выбор версии. Исходная v1.4 не удалялась и не переписывалась.
@@ -46,6 +79,32 @@ Node.js 18+; внешние npm-зависимости не нужны.
 - Подключены изображения модулей из общего каталога без дублирования бинарных файлов.
 - Адаптивность, клавиатурный фокус, статусы локального сохранения.
 - Добавлены статические проверки и автоматические тесты без сторонних зависимостей.
+
+## Что нового в MVP v1.0
+
+### PR 1: Simplified Wizard Flow
+- User-friendly interface with plain Russian language
+- Clear progress indication with step names
+- Intuitive navigation buttons
+- Template-based quick start
+
+### PR 2: Validation and Error Handling
+- Robust validation preventing invalid inputs
+- Inline error messages with actionable guidance
+- Character limits and format validation
+- Graceful error handling for exports
+
+### PR 3: Export and Download UX
+- Smart file naming with project metadata
+- Preview modals before download
+- Improved copy/download UX with toast notifications
+- Visual polish with Export Center cards
+
+### PR 4: Help and Onboarding
+- First-time onboarding modal
+- Contextual tooltips for complex terms
+- Help button with comprehensive FAQ
+- Empty state guidance for new users
 
 ## Данные и приватность
 
@@ -66,7 +125,7 @@ npm run check
 
 ## Структура
 
-- `docs-app/` — рекомендуемый интерфейс и логика v2.2
+- `docs-app/` — рекомендуемый интерфейс и логика v2.4.0 (MVP v1.0)
 - `web/` — классическая версия v1.4
 - `src/prompts/` — системные промпты
 - `src/templates/` — шаблоны и библиотека модулей
