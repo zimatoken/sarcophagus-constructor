@@ -7,6 +7,8 @@
 const KO_STORAGE_KEY = 'sarcophagus-knowledge-os';
 const KO_VERSION = '1.0.0';
 let KOinitialized = false;
+let KOeditingKnowledgeId = null;
+let KOeditingEvidenceId = null;
 
 // Module catalog from library-v2.js
 const KO_MODULES = [
@@ -188,9 +190,17 @@ function KOrenderKnowledge() {
     
     container.innerHTML = KOdata.knowledge.map(k => `
         <div class="ko-module" style="display:block; margin:8px 0">
-            <span class="ko-pill">${k.kind}</span>
-            <div style="margin-top:6px">${KOescapeHtml(k.text)}</div>
-            <div class="ko-muted ko-small">${new Date(k.createdAt).toLocaleString("ru-RU")}</div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px">
+                <div style="flex:1">
+                    <span class="ko-pill">${k.kind}</span>
+                    <div style="margin-top:6px">${KOescapeHtml(k.text)}</div>
+                    <div class="ko-muted ko-small">${new Date(k.createdAt).toLocaleString("ru-RU")}</div>
+                </div>
+                <div class="ko-actions" style="margin:0; flex-shrink:0">
+                    <button class="ko-action-btn ko-edit-btn" onclick="KOstartEditKnowledge('${k.id}')" title="Редактировать запись">✏️</button>
+                    <button class="ko-action-btn ko-delete-btn" onclick="KOdeleteKnowledge('${k.id}')" title="Удалить запись">🗑️</button>
+                </div>
+            </div>
         </div>
     `).join("");
 }
@@ -226,12 +236,169 @@ function KOrenderEvidence() {
     
     container.innerHTML = KOdata.evidence.map(e => `
         <div class="ko-module" style="display:block; margin:8px 0">
-            <strong>${KOescapeHtml(e.claim)}</strong>
-            <div class="ko-muted ko-small">${KOescapeHtml(e.type)} · ${KOescapeHtml(e.source || "Источник не указан")}</div>
-            <div class="ko-small">${KOescapeHtml(e.result || "Результат не описан")}</div>
-            <div class="ko-muted ko-small">${new Date(e.createdAt).toLocaleString("ru-RU")}</div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px">
+                <div style="flex:1">
+                    <strong>${KOescapeHtml(e.claim)}</strong>
+                    <div class="ko-muted ko-small">${KOescapeHtml(e.type)} · ${KOescapeHtml(e.source || "Источник не указан")}</div>
+                    <div class="ko-small">${KOescapeHtml(e.result || "Результат не описан")}</div>
+                    <div class="ko-muted ko-small">${new Date(e.createdAt).toLocaleString("ru-RU")}</div>
+                </div>
+                <div class="ko-actions" style="margin:0; flex-shrink:0">
+                    <button class="ko-action-btn ko-edit-btn" onclick="KOstartEditEvidence('${e.id}')" title="Редактировать запись">✏️</button>
+                    <button class="ko-action-btn ko-delete-btn" onclick="KOdeleteEvidence('${e.id}')" title="Удалить запись">🗑️</button>
+                </div>
+            </div>
         </div>
     `).join("");
+}
+
+// Update knowledge item
+function KOupdateKnowledge(id, kind, text) {
+    if (!text || !text.trim()) return;
+    
+    const index = KOdata.knowledge.findIndex(k => k.id === id);
+    if (index === -1) return;
+    
+    KOdata.knowledge[index] = {
+        ...KOdata.knowledge[index],
+        kind: kind,
+        text: text.trim()
+    };
+    
+    KOpersist();
+}
+
+// Delete knowledge item
+function KOdeleteKnowledge(id) {
+    const index = KOdata.knowledge.findIndex(k => k.id === id);
+    if (index === -1) return;
+    
+    KOdata.knowledge.splice(index, 1);
+    KOpersist();
+}
+
+// Start editing knowledge
+function KOstartEditKnowledge(id) {
+    const record = KOdata.knowledge.find(k => k.id === id);
+    if (!record) return;
+    
+    KOeditingKnowledgeId = id;
+    KOeditingEvidenceId = null; // Clear evidence editing
+    
+    const kindSelect = document.getElementById("ko-newKind");
+    const textArea = document.getElementById("ko-newKnowledge");
+    const addBtn = document.getElementById("ko-addKnowledge");
+    const cancelBtn = document.getElementById("ko-cancelKnowledgeEdit");
+    
+    if (kindSelect) kindSelect.value = record.kind;
+    if (textArea) textArea.value = record.text;
+    if (addBtn) {
+        addBtn.textContent = "💾 Сохранить изменения";
+        addBtn.id = "ko-saveKnowledgeEdit";
+    }
+    if (cancelBtn) cancelBtn.classList.remove("ko-hidden");
+    
+    // Focus on text area
+    if (textArea) textArea.focus();
+}
+
+// Cancel knowledge editing
+function KOcancelEditKnowledge() {
+    KOeditingKnowledgeId = null;
+    
+    const kindSelect = document.getElementById("ko-newKind");
+    const textArea = document.getElementById("ko-newKnowledge");
+    const addBtn = document.getElementById("ko-saveKnowledgeEdit") || document.getElementById("ko-addKnowledge");
+    const cancelBtn = document.getElementById("ko-cancelKnowledgeEdit");
+    
+    if (kindSelect) kindSelect.value = "FACT";
+    if (textArea) textArea.value = "";
+    if (addBtn) {
+        addBtn.textContent = "Добавить знание";
+        addBtn.id = "ko-addKnowledge";
+    }
+    if (cancelBtn) cancelBtn.classList.add("ko-hidden");
+}
+
+// Update evidence item
+function KOupdateEvidence(id, claim, type, source, result) {
+    if (!claim || !claim.trim()) {
+        alert("Добавь утверждение для подтверждения.");
+        return;
+    }
+    
+    const index = KOdata.evidence.findIndex(e => e.id === id);
+    if (index === -1) return;
+    
+    KOdata.evidence[index] = {
+        ...KOdata.evidence[index],
+        claim: claim.trim(),
+        type: type,
+        source: source,
+        result: result
+    };
+    
+    KOpersist();
+}
+
+// Delete evidence item
+function KOdeleteEvidence(id) {
+    const index = KOdata.evidence.findIndex(e => e.id === id);
+    if (index === -1) return;
+    
+    KOdata.evidence.splice(index, 1);
+    KOpersist();
+}
+
+// Start editing evidence
+function KOstartEditEvidence(id) {
+    const record = KOdata.evidence.find(e => e.id === id);
+    if (!record) return;
+    
+    KOeditingEvidenceId = id;
+    KOeditingKnowledgeId = null; // Clear knowledge editing
+    
+    const claimInput = document.getElementById("ko-evClaim");
+    const typeSelect = document.getElementById("ko-evType");
+    const sourceInput = document.getElementById("ko-evSource");
+    const resultInput = document.getElementById("ko-evResult");
+    const addBtn = document.getElementById("ko-addEvidence");
+    const cancelBtn = document.getElementById("ko-cancelEvidenceEdit");
+    
+    if (claimInput) claimInput.value = record.claim;
+    if (typeSelect) typeSelect.value = record.type;
+    if (sourceInput) sourceInput.value = record.source || "";
+    if (resultInput) resultInput.value = record.result || "";
+    if (addBtn) {
+        addBtn.textContent = "💾 Сохранить изменения";
+        addBtn.id = "ko-saveEvidenceEdit";
+    }
+    if (cancelBtn) cancelBtn.classList.remove("ko-hidden");
+    
+    // Focus on claim input
+    if (claimInput) claimInput.focus();
+}
+
+// Cancel evidence editing
+function KOcancelEditEvidence() {
+    KOeditingEvidenceId = null;
+    
+    const claimInput = document.getElementById("ko-evClaim");
+    const typeSelect = document.getElementById("ko-evType");
+    const sourceInput = document.getElementById("ko-evSource");
+    const resultInput = document.getElementById("ko-evResult");
+    const addBtn = document.getElementById("ko-saveEvidenceEdit") || document.getElementById("ko-addEvidence");
+    const cancelBtn = document.getElementById("ko-cancelEvidenceEdit");
+    
+    if (claimInput) claimInput.value = "";
+    if (typeSelect) typeSelect.value = "Тест";
+    if (sourceInput) sourceInput.value = "";
+    if (resultInput) resultInput.value = "";
+    if (addBtn) {
+        addBtn.textContent = "Добавить доказательство";
+        addBtn.id = "ko-addEvidence";
+    }
+    if (cancelBtn) cancelBtn.classList.add("ko-hidden");
 }
 
 // Render knowledge graph from actual data
@@ -554,31 +721,59 @@ function KOinitEventListeners() {
         });
     }
     
-    // Add knowledge
+    // Add/Edit knowledge
     const newKnowledge = document.getElementById("ko-newKnowledge");
     const newKind = document.getElementById("ko-newKind");
     const addKnowledgeBtn = document.getElementById("ko-addKnowledge");
+    const cancelKnowledgeBtn = document.getElementById("ko-cancelKnowledgeEdit");
     
     if (addKnowledgeBtn && newKnowledge && newKind) {
         addKnowledgeBtn.addEventListener("click", () => {
-            KOaddKnowledge(newKind.value, newKnowledge.value);
-            newKnowledge.value = "";
+            if (KOeditingKnowledgeId) {
+                // Edit mode
+                KOupdateKnowledge(KOeditingKnowledgeId, newKind.value, newKnowledge.value);
+                KOcancelEditKnowledge();
+            } else {
+                // Add mode
+                KOaddKnowledge(newKind.value, newKnowledge.value);
+                newKnowledge.value = "";
+            }
         });
     }
     
-    // Add evidence
+    if (cancelKnowledgeBtn) {
+        cancelKnowledgeBtn.addEventListener("click", () => {
+            KOcancelEditKnowledge();
+        });
+    }
+    
+    // Add/Edit evidence
     const evClaim = document.getElementById("ko-evClaim");
     const evType = document.getElementById("ko-evType");
     const evSource = document.getElementById("ko-evSource");
     const evResult = document.getElementById("ko-evResult");
     const addEvidenceBtn = document.getElementById("ko-addEvidence");
+    const cancelEvidenceBtn = document.getElementById("ko-cancelEvidenceEdit");
     
     if (addEvidenceBtn && evClaim) {
         addEvidenceBtn.addEventListener("click", () => {
-            KOaddEvidence(evClaim.value, evType?.value, evSource?.value, evResult?.value);
-            evClaim.value = "";
-            if (evSource) evSource.value = "";
-            if (evResult) evResult.value = "";
+            if (KOeditingEvidenceId) {
+                // Edit mode
+                KOupdateEvidence(KOeditingEvidenceId, evClaim.value, evType?.value, evSource?.value, evResult?.value);
+                KOcancelEditEvidence();
+            } else {
+                // Add mode
+                KOaddEvidence(evClaim.value, evType?.value, evSource?.value, evResult?.value);
+                evClaim.value = "";
+                if (evSource) evSource.value = "";
+                if (evResult) evResult.value = "";
+            }
+        });
+    }
+    
+    if (cancelEvidenceBtn) {
+        cancelEvidenceBtn.addEventListener("click", () => {
+            KOcancelEditEvidence();
         });
     }
     

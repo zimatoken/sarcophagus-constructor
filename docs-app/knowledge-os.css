@@ -1,0 +1,467 @@
+/* ============================================
+ * Knowledge OS Mode Styles
+ * All classes prefixed with ko- to avoid conflicts
+ * ============================================ */
+
+.ko-hidden {
+    display: none !important;
+}
+
+/* Knowledge OS Shell */
+.ko-shell {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 70% 0%, #49371c33, transparent 42%), linear-gradient(135deg, #080908, #11120f 55%, #080908);
+    color: #eee9dc;
+    font: 14px/1.5 Inter, Segoe UI, Arial, sans-serif;
+}
+
+/* Sidebar */
+.ko-sidebar {
+    border-right: 1px solid #ffffff12;
+    padding: 25px 16px;
+    background: #080908d9;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.ko-brand {
+    padding: 5px 10px 26px;
+}
+
+.ko-brand .ko-mark {
+    color: #d8ad59;
+    font: 32px Georgia;
+}
+
+.ko-brand h1 {
+    font: 20px Georgia;
+    margin: 4px 0;
+}
+
+.ko-brand small {
+    color: #a9a28e;
+    letter-spacing: 2px;
+    font-size: 9px;
+}
+
+/* Navigation */
+.ko-nav {
+    display: grid;
+    gap: 7px;
+}
+
+.ko-nav-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: #aaa797;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.ko-nav-btn.ko-active,
+.ko-nav-btn:hover {
+    color: #f4d48b;
+    background: #d8ad5912;
+    border-color: #d8ad5933;
+}
+
+/* Local indicator */
+.ko-local {
+    position: absolute;
+    bottom: 25px;
+    left: 22px;
+    right: 22px;
+    border: 1px solid #3a382b;
+    background: #12140f;
+    border-radius: 13px;
+    padding: 14px;
+    color: #a9a28e;
+    font-size: 12px;
+}
+
+.ko-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #77c69a;
+    margin-right: 7px;
+}
+
+/* Main content */
+.ko-main {
+    padding: 34px clamp(18px, 4vw, 60px);
+    max-width: 1500px;
+    width: 100%;
+    margin: auto;
+}
+
+.ko-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.ko-eyebrow {
+    color: #d8ad59;
+    letter-spacing: 3px;
+    font-size: 10px;
+}
+
+.ko-headline {
+    font: clamp(28px, 4vw, 46px)/1.08 Georgia, serif;
+    margin: 8px 0;
+}
+
+.ko-headline span {
+    color: #f4d48b;
+}
+
+.ko-sub {
+    color: #a9a28e;
+    max-width: 680px;
+}
+
+.ko-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ko-btn {
+    border: 1px solid #5b4b2b;
+    background: linear-gradient(135deg, #b98b3c, #e2bd72);
+    color: #17130b;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    font: inherit;
+}
+
+.ko-btn.ko-secondary {
+    background: #171914;
+    color: #f4d48b;
+    border-color: #48422f;
+}
+
+.ko-btn.ko-ghost {
+    background: transparent;
+    color: #a9a28e;
+    border-color: #35352d;
+}
+
+/* Grid system */
+.ko-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+}
+
+.ko-card {
+    background: linear-gradient(145deg, #171914ed, #0e100d);
+    border: 1px solid #ffffff14;
+    border-radius: 16px;
+    padding: 19px;
+    box-shadow: 0 18px 55px #0009;
+    min-width: 0;
+}
+
+.ko-span8 {
+    grid-column: span 8;
+}
+
+.ko-span4 {
+    grid-column: span 4;
+}
+
+.ko-span6 {
+    grid-column: span 6;
+}
+
+.ko-span12 {
+    grid-column: span 12;
+}
+
+.ko-card h2 {
+    font: 20px Georgia;
+    margin: 0 0 6px;
+}
+
+.ko-muted {
+    color: #a9a28e;
+}
+
+.ko-small {
+    font-size: 12px;
+}
+
+.ko-stat {
+    font: 30px Georgia;
+    color: #f4d48b;
+}
+
+.ko-statrow {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+/* Graph */
+.ko-graph {
+    height: 255px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #d8ad5920, transparent 38%);
+    border-radius: 12px;
+}
+
+.ko-graph svg {
+    width: 100%;
+    height: 100%;
+}
+
+.ko-node {
+    fill: #e3bd70;
+    filter: drop-shadow(0 0 7px #e4b65c);
+}
+
+.ko-edge {
+    stroke: #9a773b;
+    stroke-opacity: .55;
+    stroke-width: 1.2;
+}
+
+.ko-graphlabel {
+    fill: #d9d0bc;
+    font-size: 11px;
+}
+
+/* Form elements */
+.ko-label {
+    display: block;
+    color: #d7cfbd;
+    font-size: 12px;
+    margin: 12px 0 6px;
+}
+
+.ko-input,
+.ko-textarea,
+.ko-select {
+    width: 100%;
+    background: #090b09;
+    border: 1px solid #39392f;
+    border-radius: 9px;
+    color: #eee9dc;
+    padding: 11px;
+    outline: none;
+    font: inherit;
+}
+
+.ko-input:focus,
+.ko-textarea:focus,
+.ko-select:focus {
+    border-color: #d8ad59;
+}
+
+.ko-textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.ko-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* Pills */
+.ko-pill {
+    display: inline-block;
+    border: 1px solid #4d432d;
+    color: #f4d48b;
+    padding: 4px 9px;
+    border-radius: 30px;
+    font-size: 10px;
+    margin: 3px;
+}
+
+/* Modules */
+.ko-modulelist {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.ko-module {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    padding: 10px;
+    border: 1px solid #34352d;
+    border-radius: 10px;
+    background: #0b0d0b;
+}
+
+.ko-module input {
+    width: auto;
+    margin-top: 3px;
+    accent-color: #d8ad59;
+}
+
+.ko-module strong {
+    display: block;
+    font-size: 12px;
+}
+
+.ko-module small {
+    color: #a9a28e;
+    font-size: 10px;
+}
+
+/* Steps */
+.ko-steps {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+.ko-step {
+    padding: 7px 11px;
+    border: 1px solid #37362c;
+    border-radius: 20px;
+    color: #99927f;
+    font-size: 11px;
+}
+
+.ko-step.ko-active {
+    border-color: #d8ad59;
+    color: #f4d48b;
+    background: #d8ad5912;
+}
+
+/* Notice */
+.ko-notice {
+    border-left: 2px solid #d8ad59;
+    padding: 10px 13px;
+    background: #d8ad590d;
+    color: #c9bea5;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+}
+
+/* Output */
+.ko-output {
+    white-space: pre-wrap;
+    overflow: auto;
+    max-height: 420px;
+    background: #080a08;
+    border: 1px solid #34352d;
+    padding: 15px;
+    border-radius: 10px;
+    color: #d9d4c8;
+    font: 12px/1.6 ui-monospace, Consolas, monospace;
+}
+
+/* Action buttons */
+.ko-action-btn {
+    background: #171914;
+    border: 1px solid #48422f;
+    color: #f4d48b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    margin: 0 2px;
+}
+
+.ko-action-btn:hover {
+    background: #d8ad5912;
+    border-color: #d8ad59;
+    transform: translateY(-1px);
+}
+
+.ko-action-btn:focus {
+    outline: 2px solid #d8ad59;
+    outline-offset: 2px;
+}
+
+.ko-delete-btn:hover {
+    background: #ef444412;
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.ko-edit-btn:hover {
+    background: #3b82f612;
+    border-color: #3b82f6;
+    color: #3b82f6;
+}
+
+/* Cancel button */
+.ko-cancel-edit {
+    background: #171914;
+    border: 1px solid #48422f;
+    color: #a9a28e;
+    padding: 10px 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    font: inherit;
+    margin-left: 8px;
+}
+
+.ko-cancel-edit:hover {
+    background: #ef444412;
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+/* Footer */
+.ko-footer {
+    color: #756f60;
+    font-size: 11px;
+    margin: 25px 0 5px;
+}
+
+/* Responsive */
+@media (max-width: 850px) {
+    .ko-shell {
+        grid-template-columns: 1fr;
+    }
+    .ko-sidebar {
+        position: relative;
+        height: auto;
+        padding: 12px;
+    }
+    .ko-nav {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .ko-local {
+        display: none;
+    }
+    .ko-main {
+        padding: 22px 14px;
+    }
+    .ko-span8,
+    .ko-span4,
+    .ko-span6 {
+        grid-column: span 12;
+    }
+    .ko-row {
+        grid-template-columns: 1fr;
+    }
+    .ko-modulelist {
+        grid-template-columns: 1fr;
+    }
+}
