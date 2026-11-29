@@ -2,6 +2,95 @@ const DRAFT_KEY = 'sarcophagus_draft_v2';
 const ONBOARDING_KEY = 'sarcophagus_onboarding_seen';
 let currentMode = 'normal'; // 'normal' или 'diagnost'
 
+// ============================================
+// SMART PRESETS (Knowledge Snippets)
+// ============================================
+const SMART_PRESETS = {
+    philosophy: [
+        {
+            title: 'Strict Data Security',
+            description: 'Приоритет безопасности данных и конфиденциальности',
+            content: 'Безопасность данных — приоритет №1.\nВсе пользовательские данные шифруются.\nНикаких внешних зависимостей без аудита.\nПриватность пользователя неприкосновенна.'
+        },
+        {
+            title: 'Speed of Delivery (MVP)',
+            description: 'Быстрая разработка минимально жизнеспособного продукта',
+            content: 'Скорость разработки — ключевой фактор.\nMVP сначала, улучшения потом.\nКаждая фича должна приносить ценность.\nИтеративный подход к разработке.'
+        },
+        {
+            title: 'AI-First Approach',
+            description: 'Проектирование с учётом интеграции с AI',
+            content: 'AI — первый класс гражданин.\nКонтекст должен быть структурирован для AI.\nДокументация — это интерфейс для AI.\nАвтоматизация через AI где возможно.'
+        },
+        {
+            title: 'User-Centric Design',
+            description: 'Фокус на пользовательском опыте и доступности',
+            content: 'Пользователь — в центре всего.\nПростота использования важнее функциональности.\nДоступность для всех пользователей.\nОбратная связь пользователя — закон.'
+        }
+    ],
+    architecture: [
+        {
+            title: 'Client-Server (React + Node.js)',
+            description: 'Классическая веб-архитектура с разделением клиент/сервер',
+            content: 'Frontend: React + TypeScript\nBackend: Node.js + Express\nDatabase: PostgreSQL\nAPI: RESTful endpoints\nAuth: JWT tokens'
+        },
+        {
+            title: 'Static Site / Local-First',
+            description: 'Статический сайт с локальным хранением данных',
+            content: 'Frontend: Vanilla JS / Static HTML\nStorage: localStorage / IndexedDB\nNo backend required\nOffline-first design\nExport/Import JSON'
+        },
+        {
+            title: 'Microservices Architecture',
+            description: 'Модульная архитектура с независимыми сервисами',
+            content: 'Services: Independent microservices\nCommunication: REST/gRPC\nDatabase: Per-service databases\nDeployment: Docker containers\nMonitoring: Centralized logging'
+        },
+        {
+            title: 'Serverless Architecture',
+            description: 'Облачная архитектура без управления серверами',
+            content: 'Frontend: Static hosting (Vercel/Netlify)\nBackend: Serverless functions (AWS Lambda)\nDatabase: Managed DB (DynamoDB)\nStorage: S3 buckets\nCDN: CloudFront'
+        }
+    ],
+    rules: [
+        {
+            title: 'No External Dependencies',
+            description: 'Минимизация внешних зависимостей для безопасности',
+            content: 'Запрещены внешние npm-пакеты без аудита.\nТолько vanilla JS и стандартные API.\nНикаких CDN без проверки целостности.\nВсе зависимости должны быть локальными.'
+        },
+        {
+            title: 'Write Tests First (TDD)',
+            description: 'Разработка через тестирование — тесты перед кодом',
+            content: 'Сначала пишем тесты, потом код.\nКаждая функция должна иметь unit-тест.\nПокрытие кода не менее 80%.\nCI/CD должен запускать все тесты.'
+        },
+        {
+            title: 'User Data is Read-Only',
+            description: 'Пользовательские данные нельзя изменять без явного согласия',
+            content: 'Пользовательские данные — read-only по умолчанию.\nЛюбые изменения требуют явного подтверждения.\nЭкспорт данных всегда доступен.\nУдаление данных — только по запросу пользователя.'
+        },
+        {
+            title: 'Code Review Required',
+            description: 'Обязательное код-ревью перед merge',
+            content: 'Никаких прямых push в main.\nКаждый PR требует минимум 1 approval.\nАвтоматические проверки должны проходить.\nДокументация обновляется вместе с кодом.'
+        }
+    ],
+    criticalNotes: [
+        {
+            title: 'Security First',
+            description: 'Критически важные замечания по безопасности',
+            content: '⚠️ КРИТИЧНО: Не хранить секреты в коде.\n⚠️ КРИТИЧНО: Валидировать все пользовательские входы.\n⚠️ КРИТИЧНО: Использовать HTTPS везде.\n⚠️ КРИТИЧНО: Регулярно обновлять зависимости.'
+        },
+        {
+            title: 'Performance Requirements',
+            description: 'Требования к производительности',
+            content: '⚠️ ВАЖНО: Время загрузки < 3 секунд.\n⚠️ ВАЖНО: Оптимизировать изображения.\n⚠️ ВАЖНО: Lazy loading для тяжёлых ресурсов.\n⚠️ ВАЖНО: Минимизировать размер бандла.'
+        },
+        {
+            title: 'Compliance Notes',
+            description: 'Замечания по соответствию требованиям',
+            content: '⚠️ GDPR: Пользователь может удалить свои данные.\n⚠️ Accessibility: WCAG 2.1 Level AA.\n⚠️ Privacy: Никакой отслежки без согласия.\n⚠️ Terms: Чёткие условия использования.'
+        }
+    ]
+};
+
 const state = {
     currentStage: 0,
     totalStages: 5,
@@ -764,6 +853,7 @@ function renderStage1(container) {
                 <label>Основная идея *</label>
                 ${renderHelpBtn('philosophy')}
                 <button class="hint-btn" data-example="philosophy" title="Быстрый пример">💡</button>
+                <button class="preset-btn" data-preset="philosophy" title="Выбрать из базы">📚 Выбрать из базы</button>
             </div>
             ${renderGuide('philosophy')}
             <div class="hint">Каждый принцип с новой строки</div>
@@ -785,6 +875,7 @@ function renderStage1(container) {
                 <label>Как это работает? (необязательно)</label>
                 ${renderHelpBtn('architecture')}
                 <button class="hint-btn" data-example="architecture" title="Быстрый пример">💡</button>
+                <button class="preset-btn" data-preset="architecture" title="Выбрать из базы">📚 Выбрать из базы</button>
             </div>
             ${renderGuide('architecture')}
             <div class="hint">Слои, папки, стек</div>
@@ -918,7 +1009,7 @@ function renderStage4(container) {
             <textarea id="customAiMemo" rows="3">${escapeHtml(state.data.customAiMemo)}</textarea>
         </div>
         <div class="question">
-            <div class="field-label-row"><label>Критически важное (необязательно)</label>${renderHelpBtn('criticalNotes')}</div>
+            <div class="field-label-row"><label>Критически важное (необязательно)</label>${renderHelpBtn('criticalNotes')}<button class="preset-btn" data-preset="criticalNotes" title="Выбрать из базы">📚 Выбрать из базы</button></div>
             ${renderGuide('criticalNotes')}
             <div class="hint">Если всё учтено — оставьте пустым</div>
             <textarea id="criticalNotes" rows="3">${escapeHtml(state.data.criticalNotes)}</textarea>
@@ -1482,7 +1573,14 @@ document.getElementById('wizard').addEventListener('click', (e) => {
         return;
     }
 
-    // 4. Опции Да/Нет
+    // 4. Кнопки Smart Presets (📚)
+    const presetBtn = e.target.closest('.preset-btn');
+    if (presetBtn) {
+        showPresetModal(presetBtn.dataset.preset);
+        return;
+    }
+
+    // 5. Опции Да/Нет
     const yn = e.target.closest('.yes-no-option');
     if (!yn) return;
 
@@ -1837,6 +1935,87 @@ function addTooltip(element, text) {
     document.addEventListener('click', () => {
         tooltip.classList.remove('visible');
     });
+}
+
+// ============================================
+// SMART PRESETS MODAL (Knowledge Snippets)
+// ============================================
+function showPresetModal(fieldId) {
+    const presets = SMART_PRESETS[fieldId];
+    if (!presets || !presets.length) return;
+    
+    const modal = document.createElement('div');
+    modal.className = 'preset-modal';
+    modal.innerHTML = `
+        <div class="preset-card">
+            <div class="preset-header">
+                <h3>📚 Выбрать из базы</h3>
+                <button class="preset-close" onclick="this.closest('.preset-modal').remove()">×</button>
+            </div>
+            <div class="preset-content">
+                <div class="preset-list">
+                    ${presets.map((preset, index) => `
+                        <div class="preset-item" data-index="${index}">
+                            <div class="preset-item-header">
+                                <h4>${escapeHtml(preset.title)}</h4>
+                                <button class="preset-insert-btn" data-index="${index}">Вставить</button>
+                            </div>
+                            <p class="preset-description">${escapeHtml(preset.description)}</p>
+                            <div class="preset-preview">${escapeHtml(preset.content.substring(0, 150))}...</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            <div class="preset-actions">
+                <button class="btn btn-secondary" onclick="this.closest('.preset-modal').remove()">Отмена</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    
+    // Handle insert buttons
+    modal.querySelectorAll('.preset-insert-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const index = parseInt(e.target.dataset.index);
+            const preset = presets[index];
+            insertPreset(fieldId, preset.content);
+            modal.remove();
+        });
+    });
+    
+    // Close on backdrop click
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+    });
+    
+    // Close on Escape key
+    const onKey = (e) => {
+        if (e.key === 'Escape') {
+            modal.remove();
+            document.removeEventListener('keydown', onKey);
+        }
+    };
+    document.addEventListener('keydown', onKey);
+}
+
+function insertPreset(fieldId, content) {
+    const field = document.getElementById(fieldId);
+    if (!field) return;
+    
+    // Append or replace content
+    if (field.value.trim()) {
+        // If field has content, append with separator
+        field.value = field.value.trim() + '\n\n' + content;
+    } else {
+        // If empty, just set content
+        field.value = content;
+    }
+    
+    // Trigger input event to update state
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    
+    // Show success toast
+    showToast('✅ Пресет вставлен');
 }
 
 // ============================================
