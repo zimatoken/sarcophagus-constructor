@@ -4,6 +4,27 @@
 **Принцип:** «Руль у пользователя»  
 **Основная точка входа:** `index.html`
 
+## 📋 Release Notes
+
+### Security & Reliability Hardening (PR 5) — COMPLETE
+- **Commit:** `10764a2`
+- **Scope:** Strict import validation, XSS protection, LocalStorage error handling
+- **Status:** ✅ ACCEPTED SCOPE
+- **Details:** Added comprehensive JSON import validation, XSS escaping in SVG graph rendering, and graceful LocalStorage failure handling
+
+### Smart Presets Library (PR 6) — COMPLETE
+- **Commit:** `515d5f3`
+- **Scope:** UX enhancement with categorized knowledge snippets
+- **Status:** ✅ ACCEPTED SCOPE
+- **Details:** Added "📚 Выбрать из базы" buttons for Philosophy/Architecture/CriticalNotes fields with preset modal and insertion logic
+
+### Test Results
+- **Automated Tests:** 47/47 passed ✅
+- **Static Analysis:** Passed ✅
+- **V3 Functionality Tests:** 8/8 passed ✅
+
+---
+
 ## 🎉 MVP v1.0 Release Notes
 
 **Release Date:** 2026-11-28  
@@ -165,5 +186,7 @@ The current hardened release validates imported JSON before replacing the draft,
 Если Конструктор Саркофагов сэкономил вам время, вы можете поддержать его развитие:
 - **СБП / Т-Банк:** [Ваша ссылка или номер]
 - **Криптовалюта:** USDT (EVM/TRC-20), BTC, SOL (адреса доступны в интерфейсе приложения)
+
+Canonical Runtime: docs-app/index.html (Production MVP). Остальные — Legacy/Experimental.
 
 *Добровольное пожертвование. Услуги не оказываются.*
