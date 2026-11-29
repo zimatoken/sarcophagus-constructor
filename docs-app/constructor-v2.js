@@ -1,5 +1,6 @@
 const DRAFT_KEY = 'sarcophagus_draft_v2';
 const ONBOARDING_KEY = 'sarcophagus_onboarding_seen';
+const ICON_ASSET_VERSION = 'obsidian-gold-20261129';
 let currentMode = 'normal'; // 'normal' или 'diagnost'
 
 // ============================================
@@ -915,7 +916,7 @@ function renderModuleBlock(module, isRequired) {
         <div class="module-card" data-module="${module.id}" 
              style="${!isRequired && !isChecked ? 'opacity: 0.5;' : ''}" 
              id="block_${module.id}">
-            <img src="${iconPath}" alt="${escapeHtml(module.name)}" class="module-icon"
+            <img src="${iconPath}?v=${ICON_ASSET_VERSION}" alt="${escapeHtml(module.name)}" class="module-icon"
                  onerror="this.style.display='none'">
             <div class="module-content">
                 <div class="module-header">
