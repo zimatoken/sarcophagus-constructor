@@ -260,7 +260,7 @@ function applyTemplate(key) {
 }
 
 function showFieldExample(fieldId, anchorEl) {
-    const example = FIELD_EXAMPLES[fieldId];
+    const example = getFieldMeta(fieldId).example;
     if (!example) return;
     
     // Удаляем старый popover если есть
@@ -379,6 +379,158 @@ const FIELD_GUIDES = {
     diagnostInput: { title: 'Описание ситуации для Диагноста', enter: 'Опиши своими словами: что за проект, чего хочешь добиться, что уже сделано, что не получается, какие ошибки видишь и что нельзя менять. Можно вставить лог ошибки без паролей и токенов.', why: 'Диагност использует описание как отправную точку для предварительной классификации проекта и предложения модулей.', next: 'Он покажет рекомендацию, которую можно применить как черновое заполнение. Это не самостоятельное экспертное заключение и не гарантированный AI-анализ.', action: 'Дай факты и симптомы. После применения рекомендации обязательно проверь тип, название, назначение, принципы и выбранные модули вручную.' }
 };
 
+// ============================================
+// FIELD_META — единый реестр метаданных полей (Phase 1)
+// Авторитетный слой поверх существующего контента:
+// what/why/enter/next/action/example резолвятся из HELP_TEXTS,
+// FIELD_GUIDES, FIELD_EXAMPLES и SMART_PRESETS — дублирования нет.
+// Здесь хранятся только проверенные метаданные: label, placeholder,
+// options (реальные enum'ы из UI), customAllowed, advanced.
+// ============================================
+const FIELD_META = {
+    type: {
+        label: 'Тип проекта',
+        customAllowed: false,
+        options: [
+            { value: 'A', label: 'Активный продуктовый', hint: 'Игра, сайт, приложение — живой продукт' },
+            { value: 'B', label: 'Экосистема', hint: 'Семейство связанных приложений' },
+            { value: 'C', label: 'Закрытый проект', hint: 'Урок, архив, завершённая работа' },
+            { value: 'D', label: 'Сложное ядро', hint: 'Enterprise, безопасность, критичная инфраструктура' }
+        ],
+        advanced: 'Идентификаторы A–D сохраняются в данных и определяют набор модулей на шаге 3.'
+    },
+    name: {
+        label: 'Название проекта',
+        placeholder: 'Например: TAX SHIELD',
+        customAllowed: true,
+        advanced: 'Попадает в заголовок документа и в имя файла SARCOPHAGUS_[название]_[версия].md. Лимит 300 символов.'
+    },
+    version: {
+        label: 'Версия саркофага',
+        placeholder: 'Например: v1.0',
+        customAllowed: true,
+        advanced: 'Версия документа передачи контекста, а не продукта. Лимит 80 символов.'
+    },
+    date: {
+        label: 'Дата контрольной точки',
+        customAllowed: true,
+        advanced: 'Дата фиксации состояния; AI трактует её как границу достоверности. Лимит 40 символов.'
+    },
+    status: {
+        label: 'Текущий статус проекта',
+        customAllowed: false,
+        options: [
+            { value: '✅', label: 'Стабильный', hint: 'Всё работает, развиваем' },
+            { value: '🟡', label: 'В разработке', hint: 'Есть незакрытые куски' },
+            { value: '⚠️', label: 'Требует внимания', hint: 'Есть риски' },
+            { value: '🏁', label: 'Закрыт', hint: 'Проект завершён' }
+        ],
+        advanced: 'Хранится как эмодзи-метка и попадает в шапку итогового документа.'
+    },
+    philosophy: {
+        label: 'Основная идея / принципы',
+        customAllowed: true,
+        advanced: 'Каждый принцип — с новой строки. Лимит 30000 символов.'
+    },
+    purpose: {
+        label: 'Назначение проекта',
+        customAllowed: true,
+        advanced: 'Лимит 30000 символов.'
+    },
+    architecture: {
+        label: 'Архитектура и стек',
+        customAllowed: true,
+        advanced: 'Пишите только проверенные факты; отделяйте «реализовано» от «планируется». Лимит 50000 символов.'
+    },
+    'opt-currentStatus': {
+        label: 'Отдельный фактический статус',
+        customAllowed: false,
+        options: [
+            { value: 'yes', label: 'Да, добавить блок' },
+            { value: 'no', label: 'Нет, не нужно' }
+        ],
+        advanced: 'Управляет включением отдельного раздела «что реально работает» в итоговом документе.'
+    },
+    'opt-checklists': {
+        label: 'Дополнительные чек-листы',
+        customAllowed: false,
+        options: [
+            { value: 'yes', label: 'Да, добавить блок' },
+            { value: 'no', label: 'Нет, не нужно' }
+        ],
+        advanced: 'Управляет включением раздела с повторяемыми процедурами.'
+    },
+    'opt-risks': {
+        label: 'Известные ограничения и риски',
+        customAllowed: false,
+        options: [
+            { value: 'yes', label: 'Да, добавить блок' },
+            { value: 'no', label: 'Нет, не нужно' }
+        ],
+        advanced: 'Управляет включением раздела с рисками и ограничениями.'
+    },
+    'opt-changelog': {
+        label: 'История изменений',
+        customAllowed: false,
+        options: [
+            { value: 'yes', label: 'Да, добавить блок' },
+            { value: 'no', label: 'Нет, не нужно' }
+        ],
+        advanced: 'Управляет включением раздела с историей версий саркофага.'
+    },
+    'opt-links': {
+        label: 'Ссылки и точки доступа',
+        customAllowed: false,
+        options: [
+            { value: 'yes', label: 'Да, добавить блок' },
+            { value: 'no', label: 'Нет, не нужно' }
+        ],
+        advanced: 'Управляет включением раздела со ссылками на репозиторий и документацию.'
+    },
+    aiMemo: {
+        label: 'Памятка для следующего AI',
+        customAllowed: false,
+        options: [
+            { value: 'standard', label: 'Стандартная', hint: '«Скинь саркофаг новому AI + скажи, где остановился»' },
+            { value: 'custom', label: 'Своя', hint: 'Специфические требования к старту' }
+        ],
+        advanced: 'Выбор «Своя» открывает дополнительное текстовое поле.'
+    },
+    customAiMemo: {
+        label: 'Своя памятка для AI',
+        customAllowed: true,
+        advanced: 'Используется только при выбранной «Своей» памятке. Лимит 20000 символов.'
+    },
+    criticalNotes: {
+        label: 'Критически важное',
+        customAllowed: true,
+        advanced: 'Последний предохранитель от потери контекста. Лимит 30000 символов.'
+    }
+};
+
+// Единая точка доступа к метаданным поля.
+// Возвращает нормализованный объект; отсутствующие данные = null/false,
+// поведение рендереров при этом не меняется.
+function getFieldMeta(fieldId) {
+    const meta = FIELD_META[fieldId] || {};
+    const help = HELP_TEXTS[fieldId];
+    const guide = FIELD_GUIDES[fieldId];
+    return {
+        fieldId: fieldId,
+        label: meta.label || (help && help.title) || fieldId,
+        what: (help && help.what) || null,
+        why: (guide && guide.why) || null,
+        enter: (guide && guide.enter) || null,
+        next: (guide && guide.next) || null,
+        action: (guide && guide.action) || null,
+        example: (meta.example) || FIELD_EXAMPLES[fieldId] || (help && help.example) || null,
+        options: meta.options || null,
+        customAllowed: meta.customAllowed !== undefined ? meta.customAllowed : true,
+        advanced: meta.advanced || null,
+        hasPresets: !!(SMART_PRESETS[fieldId] && SMART_PRESETS[fieldId].length)
+    };
+}
+
 function renderGuide(key, module) {
     const g = FIELD_GUIDES[key];
     let data = g;
@@ -387,7 +539,11 @@ function renderGuide(key, module) {
     }
     if (!data) return '';
     const example = data.example || (HELP_TEXTS[key] && HELP_TEXTS[key].example) || (module && (module.example || module.template)) || 'Пиши конкретные факты и решения; если точного ответа пока нет, отметь это явно.';
-    return `<div class="field-guide" aria-label="Шпаргалка: ${escapeHtml(data.title)}"><div class="field-guide-title">📘 ШПАРГАЛКА · ${escapeHtml(data.title)}</div><div class="guide-grid"><div><b>✍️ Что сюда вводить</b><p>${escapeHtml(data.enter)}</p></div><div><b>🎯 Зачем это нужно</b><p>${escapeHtml(data.why)}</p></div><div><b>➡️ Что последует</b><p>${escapeHtml(data.next)}</p></div><div><b>🧭 Что сделать тебе</b><p>${escapeHtml(data.action)}</p></div><div class="guide-example"><b>🧪 Пример ориентира</b><p>${escapeHtml(example)}</p></div></div></div>`;
+    const meta = getFieldMeta(key);
+    const optionsCell = meta.options && meta.options.length
+        ? `<div class="guide-options"><b>📋 Готовые варианты</b><ul>${meta.options.map(o => `<li><b>${escapeHtml(o.label)}</b>${o.hint ? ` — ${escapeHtml(o.hint)}` : ''}</li>`).join('')}</ul>${meta.customAllowed ? '<p class="guide-custom-hint">Можно выбрать вариант или вписать свой ответ.</p>' : ''}</div>`
+        : '';
+    return `<div class="field-guide" aria-label="Шпаргалка: ${escapeHtml(data.title)}"><div class="field-guide-title">📘 ШПАРГАЛКА · ${escapeHtml(data.title)}</div><div class="guide-grid"><div><b>✍️ Что сюда вводить</b><p>${escapeHtml(data.enter)}</p></div><div><b>🎯 Зачем это нужно</b><p>${escapeHtml(data.why)}</p></div><div><b>➡️ Что последует</b><p>${escapeHtml(data.next)}</p></div><div><b>🧭 Что сделать тебе</b><p>${escapeHtml(data.action)}</p></div><div class="guide-example"><b>🧪 Пример ориентира</b><p>${escapeHtml(example)}</p></div>${optionsCell}</div></div>`;
 }
 
 function renderHelpBtn(helpId) {
@@ -434,6 +590,32 @@ function showHelp(helpId) {
             const h4 = document.createElement('h4'); h4.textContent = title;
             const p = document.createElement('p'); p.textContent = guide[key] || ''; section.append(h4, p); card.appendChild(section);
         });
+    }
+    const meta = getFieldMeta(helpId);
+    if (meta.options && meta.options.length) {
+        const section = document.createElement('section'); section.className = 'help-section options';
+        const h4 = document.createElement('h4'); h4.textContent = '📋 Готовые варианты';
+        const list = document.createElement('ul'); list.className = 'help-options';
+        meta.options.forEach(o => {
+            const li = document.createElement('li');
+            const strong = document.createElement('strong'); strong.textContent = o.label;
+            li.appendChild(strong);
+            if (o.hint) { const span = document.createElement('span'); span.textContent = ` — ${o.hint}`; li.appendChild(span); }
+            list.appendChild(li);
+        });
+        section.append(h4, list);
+        if (meta.customAllowed) {
+            const hint = document.createElement('p'); hint.className = 'help-custom-hint';
+            hint.textContent = 'Можно выбрать вариант или вписать свой ответ.';
+            section.appendChild(hint);
+        }
+        card.appendChild(section);
+    }
+    if (meta.advanced) {
+        const section = document.createElement('section'); section.className = 'help-section advanced';
+        const h4 = document.createElement('h4'); h4.textContent = '⚙️ Техническая информация';
+        const p = document.createElement('p'); p.textContent = meta.advanced;
+        section.append(h4, p); card.appendChild(section);
     }
     const close = document.createElement('button');
     close.type = 'button'; close.className = 'help-close'; close.textContent = 'Понятно, закрываю';
@@ -790,10 +972,10 @@ function renderStage0(container) {
             </div>
             ${renderGuide('type')}
             <div class="radio-group">
-                ${renderRadioOption('type', 'A', '🎮 Активный продуктовый', 'Игра, сайт, приложение — живой продукт')}
-                ${renderRadioOption('type', 'B', '🌐 Экосистема', 'Семейство связанных приложений')}
-                ${renderRadioOption('type', 'C', '📚 Закрытый проект', 'Урок, архив')}
-                ${renderRadioOption('type', 'D', '⚙️ Сложное ядро', 'Enterprise, безопасность')}
+                ${renderRadioOption('type', 'A', '🎮 Активный продуктовый', 'Игра, сайт, приложение — живой продукт, который развивается. Выбирай, если проектом пользуются. Например: мобильная игра или веб-сервис.')}
+                ${renderRadioOption('type', 'B', '🌐 Экосистема', 'Семейство связанных приложений, работающих вместе. Выбирай, если продуктов несколько и они связаны. Например: сайт + бот + админ-панель.')}
+                ${renderRadioOption('type', 'C', '📚 Закрытый проект', 'Завершённый проект, урок или архив. Выбирай, если разработка остановлена, но опыт нужно сохранить. Например: конспект или архивный репозиторий.')}
+                ${renderRadioOption('type', 'D', '⚙️ Сложное ядро', 'Сложное техническое ядро: enterprise, безопасность, критичная инфраструктура. Выбирай, если важны архитектура и доказательства. Например: система с ролями и аудитом.')}
             </div>
         </div>
     `;

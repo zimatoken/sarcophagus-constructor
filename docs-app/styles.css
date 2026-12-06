@@ -650,6 +650,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .guide-example { grid-column:1/-1; padding-top:9px; border-top:1px solid rgba(96,165,250,.18); }
 .guide-example p { color:#a7f3d0; }
 
+.guide-options { grid-column:1/-1; padding-top:9px; border-top:1px solid rgba(96,165,250,.18); }
+.guide-options ul { margin:6px 0 0; padding-left:20px; }
+.guide-options li { margin:3px 0; color:#cbd5e1; }
+.guide-custom-hint { margin:6px 0 0; color:#94a3b8; font-size:var(--og-font-sm); }
+
+.help-options { margin:6px 0 0; padding-left:20px; }
+.help-options li { margin:4px 0; }
+.help-custom-hint { margin:8px 0 0; color:#94a3b8; font-size:var(--og-font-sm); }
+.help-section.options { border-left-color:#34d399; }
+.help-section.advanced { border-left-color:#64748b; }
+
 
 /* v2.4.0 — accessibility and responsive hardening */
 :where(button, input, textarea, select, [tabindex]):focus-visible { outline:3px solid #67e8f9; outline-offset:3px; }

@@ -213,3 +213,65 @@ test('v2 module library exposes usable descriptions and field examples for all 3
     assert.ok(typeof module.description === 'string' && module.description.trim(), `${module.id} can use description-based guide fallback`);
   }
 });
+
+test('FIELD_META registry covers all wizard fields with verified shape', () => {
+  const js = read('docs-app/constructor-v2.js');
+  const start = js.indexOf('const FIELD_META = {');
+  const end = js.indexOf('function getFieldMeta', start);
+  assert.ok(start >= 0 && end > start, 'FIELD_META block must exist');
+  const block = js.slice(start, end);
+  const fieldIds = ['type','name','version','date','status','philosophy','purpose','architecture',
+    'opt-currentStatus','opt-checklists','opt-risks','opt-changelog','opt-links',
+    'aiMemo','customAiMemo','criticalNotes'];
+  for (const id of fieldIds) {
+    const key = id.includes('-') ? `'${id}'` : id;
+    assert.match(block, new RegExp(`(^|\\n)\\s*${key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}:\\s*\\{`), `missing FIELD_META entry: ${id}`);
+  }
+  for (const id of fieldIds) {
+    const entry = block.match(new RegExp(`${id.includes('-') ? `'${id}'` : id}:\\s*\\{([\\s\\S]*?)\\n    \\}`));
+    assert.ok(entry, `entry body for ${id}`);
+    assert.match(entry[1], /customAllowed:\s*(true|false)/, `${id} customAllowed`);
+  }
+});
+
+test('FIELD_META options match verified UI enums only', () => {
+  const js = read('docs-app/constructor-v2.js');
+  const start = js.indexOf('const FIELD_META = {');
+  const end = js.indexOf('function getFieldMeta', start);
+  const block = js.slice(start, end);
+  // type: exactly A/B/C/D
+  const typeBlock = block.slice(block.indexOf('type: {'), block.indexOf('name: {'));
+  for (const v of ["'A'","'B'","'C'","'D'"]) assert.ok(typeBlock.includes(`value: ${v}`), `type option ${v}`);
+  assert.equal((typeBlock.match(/value: '/g) || []).length, 4, 'type must have exactly 4 options');
+  // status: exactly the four emoji statuses used by renderRadioOption
+  const statusBlock = block.slice(block.indexOf('status: {'), block.indexOf('philosophy: {'));
+  for (const v of ["'✅'","'🟡'","'⚠️'","'🏁'"]) assert.ok(statusBlock.includes(`value: ${v}`), `status option ${v}`);
+  assert.equal((statusBlock.match(/value: '/g) || []).length, 4, 'status must have exactly 4 options');
+  // aiMemo: standard/custom only
+  const memoBlock = block.slice(block.indexOf('aiMemo: {'), block.indexOf('customAiMemo: {'));
+  for (const v of ["'standard'","'custom'"]) assert.ok(memoBlock.includes(`value: ${v}`), `aiMemo option ${v}`);
+  assert.equal((memoBlock.match(/value: '/g) || []).length, 2, 'aiMemo must have exactly 2 options');
+  // free-text fields must not declare restrictive options
+  for (const id of ['name','version','date','philosophy','purpose','architecture','customAiMemo','criticalNotes']) {
+    const entry = block.match(new RegExp(`${id}:\\s*\\{([\\s\\S]*?)\\n    \\}`));
+    assert.ok(entry, `entry for ${id}`);
+    assert.ok(!entry[1].includes('options:'), `${id} must stay free text (no options)`);
+    assert.match(entry[1], /customAllowed:\s*true/, `${id} customAllowed true`);
+  }
+});
+
+test('help renderers consume FIELD_META without breaking existing contracts', () => {
+  const js = read('docs-app/constructor-v2.js');
+  assert.match(js, /function getFieldMeta\(fieldId\)/);
+  assert.match(js, /const meta = getFieldMeta\(helpId\)/);
+  assert.match(js, /const meta = getFieldMeta\(key\)/);
+  assert.match(js, /getFieldMeta\(fieldId\)\.example/);
+  // existing help ids still present for renderHelpBtn/showHelp
+  for (const id of ['type','name','status','philosophy','aiMemo','criticalNotes']) {
+    assert.ok(js.includes(`'${id}'`) || js.includes(`${id}: {`), `help id ${id}`);
+  }
+  // data contracts untouched
+  assert.match(js, /schemaVersion:\s*2/);
+  assert.match(js, /normalizeProjectData/);
+  assert.match(js, /validateStage/);
+});
