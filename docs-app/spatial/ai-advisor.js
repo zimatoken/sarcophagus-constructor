@@ -185,7 +185,7 @@ function analyze(selectedId, getNode) {
 export function createAdvisor(root, hooks) {
   const { getNode, highlightNode, focusNode } = hooks || {};
   let panel = null, reopen = null, body = null, lastRecs = [];
-  let destroyed = false;
+  let destroyed = false, dismissed = false;
 
   function ensureDom() {
     if (panel) return;
@@ -203,6 +203,7 @@ export function createAdvisor(root, hooks) {
     root.appendChild(panel);
     body = panel.querySelector('.spx-advisor-body');
     panel.querySelector('.spx-advisor-close').addEventListener('click', () => {
+      dismissed = true;
       panel.classList.add('hidden');
       if (reopen) reopen.classList.remove('hidden');
     });
@@ -212,6 +213,7 @@ export function createAdvisor(root, hooks) {
     reopen.textContent = '✦ AI';
     reopen.setAttribute('aria-label', 'Показать AI Assistant');
     reopen.addEventListener('click', () => {
+      dismissed = false;
       panel.classList.remove('hidden');
       reopen.classList.add('hidden');
     });
@@ -250,7 +252,7 @@ export function createAdvisor(root, hooks) {
 
   return {
     onSelection(selectedId) {
-      if (destroyed) return;
+      if (destroyed || dismissed) return; // dismissed panel stays hidden until explicit reopen
       try {
         ensureDom();
         panel.classList.remove('hidden');
