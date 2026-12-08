@@ -3,100 +3,207 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="theme-color" content="#15120d">
     <title>🛡️ Конструктор Саркофагов</title>
     <link rel="icon" type="image/png" href="docs-app/assets/favicon.png">
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             min-height: 100vh;
             display: grid;
             place-items: center;
             padding: 24px;
-            background: radial-gradient(circle at 50% 0, #1e3a5f, #0b1220 58%);
-            color: #e5edf8;
+
+            background:
+                radial-gradient(
+                    ellipse at 50% 0,
+                    rgba(185, 139, 60, 0.14),
+                    transparent 55%
+                ),
+                linear-gradient(180deg, #15120d 0%, #080808 70%);
+
+            color: #e8e0d0;
             font: 16px/1.7 system-ui, sans-serif;
         }
+
         main {
             max-width: 780px;
             width: 100%;
             padding: 44px;
-            border: 1px solid #334155;
+
+            border: 1px solid rgba(185, 139, 60, 0.38);
             border-radius: 22px;
-            background: #111c2d;
-            box-shadow: 0 24px 80px #0008;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(30, 25, 17, 0.98),
+                    rgba(13, 13, 12, 0.98)
+                );
+
+            box-shadow:
+                0 24px 80px #000b,
+                0 0 50px rgba(185, 139, 60, 0.06);
         }
+
         h1 {
-            margin: 0 0 16px;
-            color: #67e8f9;
+            margin: 0 0 24px;
+            color: #e2bd72;
             font-size: 28px;
+
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 16px;
         }
+
         .logo {
             width: 56px;
             height: 56px;
             border-radius: 14px;
             object-fit: contain;
-            background: #0b1220;
-            padding: 6px;
-            border: 1px solid #334155;
+
+            background: #0b0a08;
+            padding: 5px;
+
+            border: 1px solid rgba(185, 139, 60, 0.45);
+            box-shadow: 0 0 20px rgba(185, 139, 60, 0.08);
         }
+
         h2 {
             margin: 28px 0 12px;
-            color: #a5f3fc;
+            color: #d8ad59;
             font-size: 20px;
         }
+
         p {
-            color: #a8b7cc;
+            color: #b8b0a1;
             margin: 0 0 14px;
         }
+
+        strong {
+            color: #e2bd72;
+        }
+
         ul {
-            color: #cbd5e1;
+            color: #d2c8b7;
             padding-left: 22px;
             margin: 0 0 18px;
         }
+
         li {
             margin-bottom: 6px;
         }
+
         .cta {
             display: block;
             margin-top: 32px;
             padding: 20px 24px;
+
             border-radius: 14px;
             text-decoration: none;
-            color: #eaf5ff;
-            background: linear-gradient(135deg, #1d4ed8, #0e7490);
-            border: 1px solid #22d3ee;
             text-align: center;
+
+            color: #17120a;
+            background: linear-gradient(135deg, #b98b3c, #e2bd72);
+
+            border: 1px solid #d8ad59;
+
             font-size: 18px;
-            font-weight: 600;
-            transition: transform 0.15s, box-shadow 0.15s;
-            box-shadow: 0 8px 24px rgba(34, 211, 238, 0.2);
+            font-weight: 700;
+
+            transition:
+                transform 0.2s,
+                box-shadow 0.2s,
+                filter 0.2s;
+
+            box-shadow: 0 8px 28px rgba(185, 139, 60, 0.16);
         }
+
         .cta:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 32px rgba(34, 211, 238, 0.35);
+            filter: brightness(1.08);
+
+            box-shadow:
+                0 12px 36px rgba(185, 139, 60, 0.28);
         }
+
         .cta small {
             display: block;
             font-size: 13px;
             font-weight: 400;
-            color: #bae6fd;
+            color: #3b2b13;
             margin-top: 6px;
         }
+
+        .cta[href="web/v3/index.html"] {
+            margin-top: 16px;
+
+            background: linear-gradient(
+                135deg,
+                #292117,
+                #17130e
+            );
+
+            color: #e2bd72;
+            border-color: rgba(185, 139, 60, 0.65);
+
+            box-shadow: 0 8px 28px rgba(185, 139, 60, 0.08);
+        }
+
+        .cta[href="web/v3/index.html"] small {
+            color: #b8a27a;
+        }
+
+        .cta[href="web/v3/index.html"]:hover {
+            background: linear-gradient(
+                135deg,
+                #3a2b18,
+                #21190f
+            );
+        }
+
         .footer {
             margin-top: 32px;
             padding-top: 20px;
-            border-top: 1px solid #334155;
+
+            border-top: 1px solid rgba(185, 139, 60, 0.25);
+
             font-size: 14px;
-            color: #64748b;
+            color: #847969;
             text-align: center;
         }
+
         .footer strong {
-            color: #94a3b8;
+            color: #d8ad59;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+
+            main {
+                padding: 26px 20px;
+            }
+
+            h1 {
+                font-size: 23px;
+                gap: 12px;
+            }
+
+            .logo {
+                width: 48px;
+                height: 48px;
+            }
+
+            .cta {
+                padding: 18px 14px;
+                font-size: 16px;
+            }
         }
     </style>
 </head>
@@ -124,8 +231,13 @@
         <p>Нажми на кнопку ниже. Конструктор проведёт тебя через 5 этапов (тип проекта → ядро → модули → опции → генерация). На выходе получишь два артефакта: <strong>SHORT CAPSULE</strong> (краткая суть для быстрой передачи) и <strong>FULL SARCOPHAGUS</strong> (полный документ для архива).</p>
         
         <a class="cta" href="docs-app/index.html">
-            🛡️ Открыть Конструктор Саркофагов
+            🛡️ Открыть Конструктор v2.4.0
             <small>Версия v2.4.0 · Диагност · Автосохранение · Импорт/экспорт JSON</small>
+        </a>
+        
+        <a class="cta" href="docs-app/universal-constructor.html">
+            ◎ Открыть Universal Constructor
+            <small>Beta-эксперимент · IndexedDB · Domain Models</small>
         </a>
         
         <div class="footer">

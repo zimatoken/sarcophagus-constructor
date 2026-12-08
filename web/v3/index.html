@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarcophagus Constructor v3.0 — Knowledge OS</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+    <aside>
+        <div class="brand">
+            <div class="mark">✦</div>
+            <h1>Sarcophagus</h1>
+            <small>KNOWLEDGE OPERATING SYSTEM</small>
+        </div>
+        <div class="nav">
+            <button class="active" data-page="home">⌂ &nbsp; Обзор</button>
+            <button data-page="project">▤ &nbsp; Паспорт проекта</button>
+            <button data-page="modules">✣ &nbsp; Модули знаний</button>
+            <button data-page="knowledge">◈ &nbsp; Знания</button>
+            <button data-page="evidence">◐ &nbsp; Доказательства</button>
+            <button data-page="history">◷ &nbsp; История и версии</button>
+            <button data-page="export">⇧ &nbsp; Сборка саркофага</button>
+            <button data-page="settings">⚙ &nbsp; Настройки</button>
+        </div>
+        <div class="local">
+            <span class="dot"></span>
+            <b style="color:#d9d1bf">Local-first</b>
+            <br><br>
+            Данные сохраняются в этом браузере. Сервер и облако не требуются.
+        </div>
+    </aside>
+    <main>
+        <div class="top">
+            <div>
+                <div class="eyebrow">YOUR KNOWLEDGE. ORGANIZED. CONNECTED. YOURS.</div>
+                <div class="headline">Сохраняем смысл.<br><span>Передаём интеллект.</span></div>
+                <div class="sub">Универсальный конструктор проверяемых паспортов проектов и автономных саркофагов знаний.</div>
+            </div>
+            <div class="actions">
+                <button class="btn secondary" id="importBtn">Импорт JSON</button>
+                <button class="btn" id="saveBtn">Сохранить</button>
+                <input id="fileInput" type="file" accept=".json,application/json" class="hidden">
+            </div>
+        </div>
+        <div class="steps">
+            <span class="step active">01 · Проект</span>
+            <span class="step">02 · Знания</span>
+            <span class="step">03 · Проверка</span>
+            <span class="step">04 · Экспорт</span>
+        </div>
+
+        <!-- HOME PAGE -->
+        <section id="page-home" class="page">
+            <div class="grid">
+                <div class="card span8">
+                    <h2>Карта знаний</h2>
+                    <div class="muted small">Связанные сущности проекта — визуальная схема текущего рабочего пространства</div>
+                    <div class="graph">
+                        <svg viewBox="0 0 700 255" role="img" aria-label="Граф знаний">
+                            <g class="edge">
+                                <path d="M350 125L180 65M350 125L520 55M350 125L150 190M350 125L540 190M180 65L520 55M150 190L540 190M180 65L150 190M520 55L540 190"/>
+                            </g>
+                            <g>
+                                <circle class="node" cx="350" cy="125" r="14"/>
+                                <circle class="node" cx="180" cy="65" r="6"/>
+                                <circle class="node" cx="520" cy="55" r="6"/>
+                                <circle class="node" cx="150" cy="190" r="6"/>
+                                <circle class="node" cx="540" cy="190" r="6"/>
+                            </g>
+                            <g class="graphlabel">
+                                <text x="370" y="130">PROJECT CORE</text>
+                                <text x="120" y="48">FACTS</text>
+                                <text x="490" y="35">DECISIONS</text>
+                                <text x="90" y="215">EVIDENCE</text>
+                                <text x="520" y="215">ROADMAP</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="notice">Граф сейчас демонстрирует структуру ядра. Реальные связи между объектами будут формироваться по мере заполнения данных.</div>
+                </div>
+                <div class="card span4">
+                    <h2>Состояние саркофага</h2>
+                    <div class="stat" id="completion">0%</div>
+                    <div class="muted small">Заполнение базового паспорта</div>
+                    <div class="statrow">
+                        <div>
+                            <div class="stat" id="moduleCount">0</div>
+                            <div class="muted small">Модулей включено</div>
+                        </div>
+                        <div>
+                            <div class="stat" id="evidenceCount">0</div>
+                            <div class="muted small">Доказательств</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px">
+                        <button class="btn" onclick="go('project')">Продолжить сборку →</button>
+                    </div>
+                </div>
+                <div class="card span6">
+                    <h2>Быстрый захват</h2>
+                    <div class="muted small">Запиши мысль, решение или факт — классификацию можно уточнить позже.</div>
+                    <textarea id="quickNote" placeholder="Идея, факт, решение, риск или вопрос..."></textarea>
+                    <div class="actions">
+                        <select id="quickKind" style="max-width:190px">
+                            <option value="FACT">Факт</option>
+                            <option value="DECISION">Решение</option>
+                            <option value="ASSUMPTION">Гипотеза</option>
+                            <option value="UNKNOWN">Неизвестное</option>
+                            <option value="PLAN">План</option>
+                            <option value="REQUIREMENT">Требование</option>
+                            <option value="CONSTRAINT">Ограничение</option>
+                            <option value="RISK">Риск</option>
+                            <option value="QUESTION">Вопрос</option>
+                        </select>
+                        <button class="btn" id="addNote">Добавить в знания</button>
+                    </div>
+                </div>
+                <div class="card span6">
+                    <h2>Золотые правила</h2>
+                    <p class="muted">01 · Факт отдельно от плана.</p>
+                    <p class="muted">02 · Нет доказательства — нет статуса «проверено».</p>
+                    <p class="muted">03 · Неизвестное честно маркируется.</p>
+                    <p class="muted">04 · Исходные данные не удаляются при экспорте.</p>
+                    <p class="muted">05 · Окончательное решение остаётся за владельцем.</p>
+                </div>
+                <div class="card span12">
+                    <h2>Последние записи</h2>
+                    <div id="recent" class="muted small">Пока нет записей. Используй быстрый захват или открой паспорт проекта.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECT PASSPORT PAGE -->
+        <section id="page-project" class="page hidden">
+            <div class="card">
+                <h2>01 · Паспорт проекта</h2>
+                <p class="muted small">Заполняй известное. Неизвестное не нужно выдумывать.</p>
+                <div class="row">
+                    <div>
+                        <label>Название проекта</label>
+                        <input data-field="name" placeholder="Например: Sarcophagus Constructor">
+                    </div>
+                    <div>
+                        <label>Версия</label>
+                        <input data-field="version" placeholder="3.0.0">
+                    </div>
+                </div>
+                <div class="row">
+                    <div>
+                        <label>Тип проекта</label>
+                        <select data-field="type">
+                            <option value="A">A · Программный продукт</option>
+                            <option value="B">B · Бизнес / организация</option>
+                            <option value="C">C · Исследование / знания</option>
+                            <option value="D">D · Личный / смешанный проект</option>
+                            <option value="UNIVERSAL">Universal · Смешанный профиль</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Статус</label>
+                        <select data-field="status">
+                            <option>В разработке</option>
+                            <option>Работает</option>
+                            <option>Планируется</option>
+                            <option>Приостановлен</option>
+                            <option>Завершён</option>
+                        </select>
+                    </div>
+                </div>
+                <label>Миссия и назначение</label>
+                <textarea data-field="mission" placeholder="Для кого проект, какую проблему решает и какой результат даёт?"></textarea>
+                <label>Принципы и ограничения</label>
+                <textarea data-field="principles" placeholder="Что обязательно соблюдать? Что запрещено менять?"></textarea>
+                <label>Текущее состояние — только подтверждённые факты</label>
+                <textarea data-field="currentState" placeholder="Что реально существует и проверено сейчас?"></textarea>
+                <label>Архитектура и ключевые компоненты</label>
+                <textarea data-field="architecture" placeholder="Слои, модули, связи, границы"></textarea>
+                <label>Технологический стек</label>
+                <textarea data-field="techStack" placeholder="Языки, платформы, инструменты и версии"></textarea>
+                <label>Следующие действия</label>
+                <textarea data-field="nextSteps" placeholder="Что делать дальше?"></textarea>
+            </div>
+        </section>
+
+        <!-- MODULES PAGE -->
+        <section id="page-modules" class="page hidden">
+            <div class="card">
+                <h2>02 · Реестр модулей знаний</h2>
+                <p class="muted small">Выбирай применимые модули. Неактуальные не нужно заполнять ради количества.</p>
+                <div class="modulelist" id="moduleList"></div>
+            </div>
+        </section>
+
+        <!-- KNOWLEDGE PAGE -->
+        <section id="page-knowledge" class="page hidden">
+            <div class="card">
+                <h2>03 · Знания</h2>
+                <p class="muted small">Все знания с эпистемическим статусом. Факт отдельно от плана.</p>
+                <label>Тип знания</label>
+                <select id="newKind">
+                    <option value="FACT">FACT — Факт</option>
+                    <option value="ASSUMPTION">ASSUMPTION — Гипотеза</option>
+                    <option value="PLAN">PLAN — План</option>
+                    <option value="UNKNOWN">UNKNOWN — Неизвестное</option>
+                    <option value="DECISION">DECISION — Решение</option>
+                    <option value="REQUIREMENT">REQUIREMENT — Требование</option>
+                    <option value="CONSTRAINT">CONSTRAINT — Ограничение</option>
+                    <option value="RISK">RISK — Риск</option>
+                    <option value="QUESTION">QUESTION — Вопрос</option>
+                </select>
+                <label>Содержание знания</label>
+                <textarea id="newKnowledge" placeholder="Опиши факт, гипотезу, план или решение..."></textarea>
+                <button class="btn" id="addKnowledge">Добавить знание</button>
+                <div id="knowledgeList" style="margin-top:18px"></div>
+            </div>
+        </section>
+
+        <!-- EVIDENCE PAGE -->
+        <section id="page-evidence" class="page hidden">
+            <div class="card">
+                <h2>04 · Доказательства и происхождение</h2>
+                <p class="muted small">Запись знания отделена от подтверждения. Добавляй источник, дату и результат проверки.</p>
+                <label>Утверждение / что подтверждаем</label>
+                <input id="evClaim" placeholder="Например: npm test завершился успешно">
+                <div class="row">
+                    <div>
+                        <label>Тип доказательства</label>
+                        <select id="evType">
+                            <option>Тест</option>
+                            <option>Файл / исходный код</option>
+                            <option>Коммит</option>
+                            <option>Наблюдение</option>
+                            <option>Официальный источник</option>
+                            <option>Решение владельца</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Ссылка / путь / идентификатор</label>
+                        <input id="evSource" placeholder="Путь, URL, commit hash...">
+                    </div>
+                </div>
+                <label>Результат и ограничения</label>
+                <textarea id="evResult" placeholder="Что именно доказано? Что не доказано?"></textarea>
+                <button class="btn" id="addEvidence">Добавить доказательство</button>
+                <div id="evidenceList" style="margin-top:18px"></div>
+            </div>
+        </section>
+
+        <!-- HISTORY PAGE -->
+        <section id="page-history" class="page hidden">
+            <div class="card">
+                <h2>05 · История и версии</h2>
+                <p class="muted small">История изменений и версий саркофага. Полная история пока не реализована — сохраняется только текущая версия.</p>
+                <div class="notice">
+                    <strong>Ограничение:</strong> Полная система ревизий (Revision entity) определена в архитектуре, но ещё не реализована в интерфейсе. Сейчас сохраняется только текущее состояние с метаданными версии.
+                </div>
+                <div style="margin-top:18px">
+                    <label>Текущая версия схемы</label>
+                    <input id="schemaVersion" readonly value="1.0">
+                    <label>Версия конструктора</label>
+                    <input id="constructorVersion" readonly value="3.0.0">
+                    <label>Дата создания</label>
+                    <input id="createdAt" readonly>
+                    <label>Последнее обновление</label>
+                    <input id="updatedAt" readonly>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPORT PAGE -->
+        <section id="page-export" class="page hidden">
+            <div class="grid">
+                <div class="card span12">
+                    <h2>06 · Сборка саркофага</h2>
+                    <p class="muted small">Экспортируй краткий контекст, полный паспорт и исходную структурированную модель.</p>
+                    <div class="actions">
+                        <button class="btn" id="shortBtn">SHORT CAPSULE.md</button>
+                        <button class="btn" id="fullBtn">FULL SARCOPHAGUS.md</button>
+                        <button class="btn secondary" id="jsonBtn">KNOWLEDGE CORE.json</button>
+                        <button class="btn secondary" id="bundleBtn">Скачать комплект ZIP</button>
+                    </div>
+                </div>
+                <div class="card span6">
+                    <h2>SHORT CAPSULE</h2>
+                    <div id="shortPreview" class="output">Заполни паспорт, чтобы сформировать краткую капсулу.</div>
+                </div>
+                <div class="card span6">
+                    <h2>FULL SARCOPHAGUS</h2>
+                    <div id="fullPreview" class="output">Полный документ появится здесь.</div>
+                </div>
+                <div class="card span12">
+                    <div class="notice">Контроль качества: экспорт формируется из введённых данных. Система не выполняет автоматическую проверку истинности фактов и не заявляет о восстановлении проекта без отдельного теста.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS PAGE -->
+        <section id="page-settings" class="page hidden">
+            <div class="card">
+                <h2>07 · Настройки и безопасность</h2>
+                <p class="muted">Режим: Local-first. Данные хранятся в localStorage текущего браузера.</p>
+                <p class="muted">JSON экспорт — резервная копия. ZIP комплект — переносимый набор файлов.</p>
+                <button class="btn secondary" id="resetBtn">Очистить локальный проект</button>
+                <p class="footer">Не включай пароли, API-ключи, токены, приватные ключи и иные секреты.</p>
+            </div>
+        </section>
+
+        <div class="footer">SARCOPHAGUS CONSTRUCTOR v3.0 · OBSIDIAN / ANTIQUE GOLD · OFFLINE-FIRST FOUNDATION<br>Support destinations pending verification</div>
+    </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

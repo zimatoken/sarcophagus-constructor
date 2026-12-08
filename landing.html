@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Сохраняем смысл. Передаём интеллект. — Offline-first инструмент для передачи контекста AI между сессиями">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta property="og:title" content="Саркофаг Конструктор — Система управления контекстом">
+    <meta property="og:description" content="Сохраняем смысл. Передаём интеллект. Offline-first инструмент для AI-проектов">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Саркофаг Конструктор">
+    <meta name="twitter:description" content="Сохраняем смысл. Передаём интеллект.">
+    <title>Саркофаг Конструктор — Сохраняем смысл. Передаём интеллект.</title>
+    <link rel="icon" type="image/png" href="docs-app/assets/favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --bg-hover: #222222;
+            --gold-primary: #d8ad59;
+            --gold-light: #f4d48b;
+            --gold-dark: #b98b3c;
+            --gold-glow: rgba(216, 173, 89, 0.3);
+            --text-primary: #eee9dc;
+            --text-secondary: #a9a28e;
+            --text-muted: #6b6556;
+            --border: #2a2a2a;
+            --border-gold: rgba(216, 173, 89, 0.3);
+            --success: #77c69a;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 16px 0;
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: Georgia, serif;
+            font-size: 20px;
+            color: var(--gold-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold-primary);
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 80px;
+            background: radial-gradient(ellipse at 50% 0%, rgba(216, 173, 89, 0.1), transparent 50%);
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(216, 173, 89, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(216, 173, 89, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            padding: 0 24px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(216, 173, 89, 0.1);
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 32px;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-family: Georgia, serif;
+            font-size: clamp(36px, 6vw, 64px);
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--text-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--text-secondary);
+            margin-bottom: 48px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 32px;
+            margin-bottom: 48px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: Georgia, serif;
+            font-size: 48px;
+            color: var(--gold-primary);
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: inline-block;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--gold-glow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--gold-primary);
+            border: 1px solid var(--gold-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(216, 173, 89, 0.1);
+        }
+
+        /* ===== SECTION STYLES ===== */
+        section {
+            padding: 96px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .section-header h2 {
+            font-family: Georgia, serif;
+            font-size: clamp(28px, 4vw, 42px);
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .section-header p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== PROBLEM SECTION ===== */
+        .problem {
+            background: var(--bg-secondary);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+        }
+
+        .problem-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            transition: all 0.3s;
+        }
+
+        .problem-card:hover {
+            border-color: var(--gold-primary);
+            transform: translateY(-4px);
+        }
+
+        .problem-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .problem-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .problem-card p {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        /* ===== SOLUTION SECTION ===== */
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .solution-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold-primary));
+        }
+
+        .solution-card h3 {
+            font-size: 22px;
+            margin-bottom: 16px;
+            color: var(--gold-primary);
+        }
+
+        .solution-card p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .how-it-works {
+            background: var(--bg-secondary);
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 32px;
+            counter-reset: step;
+        }
+
+        .step {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            position: relative;
+            counter-increment: step;
+        }
+
+        .step::before {
+            content: counter(step);
+            position: absolute;
+            top: -20px;
+            left: 32px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+            color: var(--bg-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .step h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            margin-top: 16px;
+            color: var(--text-primary);
+        }
+
+        .step p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* ===== PROJECT TYPES ===== */
+        .types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .type-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        .type-card:hover {
+            border-color: var(--gold-primary);
+            transform: translateY(-2px);
+        }
+
+        .type-badge {
+            display: inline-block;
+            background: rgba(216, 173, 89, 0.1);
+            color: var(--gold-primary);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .type-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .type-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .type-examples {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .type-examples strong {
+            color: var(--text-secondary);
+        }
+
+        /* ===== MODULES SHOWCASE ===== */
+        .modules {
+            background: var(--bg-secondary);
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .module-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            transition: all 0.2s;
+        }
+
+        .module-item:hover {
+            border-color: var(--gold-primary);
+        }
+
+        .module-id {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--gold-primary);
+            margin-bottom: 4px;
+        }
+
+        .module-name {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ===== USE CASES ===== */
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .use-case {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            position: relative;
+        }
+
+        .use-case::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold-primary));
+        }
+
+        .use-case-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .use-case-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(216, 173, 89, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .use-case h3 {
+            font-size: 20px;
+            color: var(--text-primary);
+        }
+
+        .use-case-type {
+            font-size: 12px;
+            color: var(--gold-primary);
+        }
+
+        .use-case p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .use-case-modules {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .use-case-module {
+            background: rgba(216, 173, 89, 0.1);
+            color: var(--gold-primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* ===== ROADMAP ===== */
+        .roadmap {
+            background: var(--bg-secondary);
+        }
+
+        .roadmap-timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .roadmap-timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+            transform: translateX(-50%);
+        }
+
+        .roadmap-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            width: calc(50% - 40px);
+        }
+
+        .roadmap-item:nth-child(odd) {
+            margin-left: auto;
+        }
+
+        .roadmap-item::before {
+            content: '';
+            position: absolute;
+            left: -32px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background: var(--gold-primary);
+            border-radius: 50%;
+            border: 4px solid var(--bg-secondary);
+        }
+
+        .roadmap-item:nth-child(even)::before {
+            left: auto;
+            right: -32px;
+        }
+
+        .roadmap-version {
+            font-family: Georgia, serif;
+            font-size: 20px;
+            color: var(--gold-primary);
+            margin-bottom: 8px;
+        }
+
+        .roadmap-item h4 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .roadmap-item p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .roadmap-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .status-done {
+            background: rgba(119, 198, 154, 0.1);
+            color: var(--success);
+        }
+
+        .status-progress {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-planned {
+            background: rgba(107, 101, 86, 0.1);
+            color: var(--text-muted);
+        }
+
+        /* ===== INVESTMENT ===== */
+        .investment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .investment-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .investment-card.featured {
+            border-color: var(--gold-primary);
+            background: linear-gradient(135deg, rgba(216, 173, 89, 0.1), rgba(185, 139, 60, 0.05));
+        }
+
+        .investment-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--gold-primary);
+        }
+
+        .investment-card h3 {
+            font-size: 24px;
+            margin-bottom: 16px;
+            color: var(--gold-primary);
+        }
+
+        .investment-amount {
+            font-family: Georgia, serif;
+            font-size: 36px;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+        }
+
+        .investment-card ul {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 32px;
+        }
+
+        .investment-card li {
+            padding: 12px 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .investment-card li::before {
+            content: '✓ ';
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        /* ===== TECH SPECS ===== */
+        .tech-specs {
+            background: var(--bg-secondary);
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .spec-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .spec-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .spec-value {
+            font-size: 18px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 48px 0;
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        footer a {
+            color: var(--gold-primary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* ===== ACCESSIBILITY ===== */
+        :focus-visible {
+            outline: 2px solid var(--gold-primary);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        section[id] {
+            scroll-margin-top: 80px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .mobile-menu {
+                display: none;
+                position: fixed;
+                top: 64px;
+                left: 0;
+                right: 0;
+                background: var(--bg-secondary);
+                border-bottom: 1px solid var(--border);
+                padding: 16px;
+                z-index: 999;
+            }
+
+            .mobile-menu.open {
+                display: block;
+            }
+
+            .mobile-menu a {
+                display: block;
+                padding: 12px 0;
+                color: var(--text-secondary);
+                text-decoration: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .mobile-menu a:last-child {
+                border-bottom: none;
+            }
+
+            .mobile-menu a:hover {
+                color: var(--gold-primary);
+            }
+
+            .hero-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            section {
+                padding: 64px 0;
+            }
+
+            .roadmap-timeline::before {
+                left: 20px;
+            }
+
+            .roadmap-item {
+                width: calc(100% - 60px);
+                margin-left: 60px !important;
+            }
+
+            .roadmap-item::before {
+                left: -32px !important;
+                right: auto !important;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <a href="#" class="logo">
+                <div class="logo-icon">⚱️</div>
+                <span>САРКОФАГ</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#problem">Проблема</a></li>
+                <li><a href="#solution">Решение</a></li>
+                <li><a href="#how-it-works">Как работает</a></li>
+                <li><a href="#modules">Модули</a></li>
+                <li><a href="#roadmap">Дорожная карта</a></li>
+            </ul>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Меню">☰</button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#problem">Проблема</a>
+        <a href="#solution">Решение</a>
+        <a href="#how-it-works">Как работает</a>
+        <a href="#modules">Модули</a>
+        <a href="#roadmap">Дорожная карта</a>
+    </div>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('open');
+        }
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.remove('open');
+            });
+        });
+    </script>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">OFFLINE-FIRST · LOCAL-FIRST · AI-READY</div>
+            <h1>Сохраняем смысл.<br>Передаём интеллект.</h1>
+            <p class="hero-subtitle">
+                Sarcophagus Constructor — инструмент для переноса структурированного контекста проекта между AI-сессиями. Создавайте саркофаги, которые сохраняют весь смысл вашей работы.
+            </p>
+            
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-number">30</div>
+                    <div class="stat-label">Модулей</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">57/57</div>
+                    <div class="stat-label">Тестов</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Runtime</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">v2.4.0</div>
+                    <div class="stat-label">Версия</div>
+                </div>
+            </div>
+
+            <div class="cta-group">
+                <a href="docs-app/index.html" class="btn btn-primary">Открыть Конструктор</a>
+                <a href="docs-app/universal-constructor.html" class="btn btn-secondary">Universal Constructor <small style="font-size: 0.7em; opacity: 0.7;">BETA · ЭКСПЕРИМЕНТ</small></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="problem" id="problem">
+        <div class="container">
+            <div class="section-header">
+                <h2>Проблема</h2>
+                <p>AI забывает контекст между сессиями. Каждый раз — с нуля.</p>
+            </div>
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">😵</div>
+                    <h3>Потеря контекста</h3>
+                    <p>Каждая новая сессия с AI начинается с нуля. Вы тратите часы на объяснение проекта, архитектуры и текущего состояния.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">📝</div>
+                    <h3>Хаотичные промпты</h3>
+                    <p>Без структуры контекст теряется в длинных переписках. Важные детали тонут в потоке сообщений.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">🔄</div>
+                    <h3>Повторная работа</h3>
+                    <p>Приходится заново объяснять одни и те же вещи каждый раз. Это замедляет разработку и увеличивает ошибки.</p>
+                </div>
+                <div class="problem-card">
+                    <div class="problem-icon">💸</div>
+                    <h3>Дорогие токены</h3>
+                    <p>Повторное объяснение контекста тратит токены и время. Неэффективно и дорого.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section id="solution">
+        <div class="container">
+            <div class="section-header">
+                <h2>Решение</h2>
+                <p>Sarcophagus Constructor — структурированный подход к сохранению контекста</p>
+            </div>
+            <div class="solution-grid">
+                <div class="solution-card">
+                    <h3>Структурированные саркофаги</h3>
+                    <p>Создавайте документы, которые сохраняют весь контекст проекта: цели, архитектуру, принципы, текущий статус и следующие шаги.</p>
+                </div>
+                <div class="solution-card">
+                    <h3>30 модулей</h3>
+                    <p>Гибкая система модулей позволяет адаптировать саркофаг под любой тип проекта: игры, сайты, приложения, исследования.</p>
+                </div>
+                <div class="solution-card">
+                    <h3>Local-first</h3>
+                    <p>Данные хранятся локально в браузере. Конкретный механизм хранения зависит от runtime: localStorage или IndexedDB.</p>
+                </div>
+                <div class="solution-card">
+                    <h3>Экспорт и импорт</h3>
+                    <p>Экспортируйте в Markdown или JSON. Импортируйте обратно для продолжения работы. Полная переносимость.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2>Как это работает</h2>
+                <p>Четыре простых шага до полного контекста</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <h3>Выберите тип проекта</h3>
+                    <p>Определите, что вы создаёте: игру, сайт, приложение или что-то другое. Система предложит подходящие модули.</p>
+                </div>
+                <div class="step">
+                    <h3>Заполните информацию</h3>
+                    <p>Введите название, описание, цели и принципы вашего проекта. Используйте подсказки для каждого поля.</p>
+                </div>
+                <div class="step">
+                    <h3>Добавьте детали</h3>
+                    <p>Выберите дополнительные функции и опции. Система автоматически включит нужные модули.</p>
+                </div>
+                <div class="step">
+                    <h3>Создайте саркофаг</h3>
+                    <p>Нажмите «Создать» и получите готовый документ для экспорта. Сохраните его для будущих сессий.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Types -->
+    <section>
+        <div class="container">
+            <div class="section-header">
+                <h2>Типы проектов</h2>
+                <p>Поддержка различных типов разработки</p>
+            </div>
+            <div class="types-grid">
+                <div class="type-card">
+                    <div class="type-badge">Game</div>
+                    <h3>Игры</h3>
+                    <p>Разработка игр с Unity, Unreal, Godot и других движков.</p>
+                    <div class="type-examples">
+                        <strong>Примеры:</strong> RPG, платформеры, головоломки, симуляторы
+                    </div>
+                </div>
+                <div class="type-card">
+                    <div class="type-badge">Web</div>
+                    <h3>Веб-приложения</h3>
+                    <p>Создание сайтов и веб-приложений с современными фреймворками.</p>
+                    <div class="type-examples">
+                        <strong>Примеры:</strong> React, Vue, Angular, Next.js
+                    </div>
+                </div>
+                <div class="type-card">
+                    <div class="type-badge">Mobile</div>
+                    <h3>Мобильные приложения</h3>
+                    <p>Нативные и кроссплатформенные мобильные решения.</p>
+                    <div class="type-examples">
+                        <strong>Примеры:</strong> iOS, Android, Flutter, React Native
+                    </div>
+                </div>
+                <div class="type-card">
+                    <div class="type-badge">Research</div>
+                    <h3>Исследования</h3>
+                    <p>Научные исследования и аналитические проекты.</p>
+                    <div class="type-examples">
+                        <strong>Примеры:</strong> Data Science, ML, анализ данных
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules Showcase -->
+    <section class="modules" id="modules">
+        <div class="container">
+            <div class="section-header">
+                <h2>30 модулей</h2>
+                <p>Гибкая система для любого проекта</p>
+            </div>
+            <div class="modules-grid">
+                <div class="module-item">
+                    <div class="module-id">M01</div>
+                    <div class="module-name">Философия и Принципы</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M02</div>
+                    <div class="module-name">Архитектура и Стек</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M03</div>
+                    <div class="module-name">Git Baseline & Доказательства</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M04</div>
+                    <div class="module-name">Матрица ролей (RBAC)</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M05</div>
+                    <div class="module-name">Стандарт модуля / API-контракт</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M06</div>
+                    <div class="module-name">База типовых багов <small style="color: var(--warning);">(условно обязателен для A/B/D)</small></div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M07</div>
+                    <div class="module-name">Open Questions</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M08</div>
+                    <div class="module-name">Чек-лист проверки</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M09</div>
+                    <div class="module-name">Стандарты UI/UX</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M10</div>
+                    <div class="module-name">Дорожная карта</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M11</div>
+                    <div class="module-name">Безопасный деплой</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M12</div>
+                    <div class="module-name">Ключи localStorage</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M13</div>
+                    <div class="module-name">Философия продукта</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M14</div>
+                    <div class="module-name">Геймификация</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M15</div>
+                    <div class="module-name">Инструкция для AI</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M16</div>
+                    <div class="module-name">Мостики между проектами</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M17</div>
+                    <div class="module-name">Follow-up и проверка</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M18</div>
+                    <div class="module-name">Психологическая грамотность</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M19</div>
+                    <div class="module-name">Геймификация как философия</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M20</div>
+                    <div class="module-name">Модуль SOS</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M21</div>
+                    <div class="module-name">Модуль «Пожилые» / «Дети»</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M22</div>
+                    <div class="module-name">Финансовое ядро</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M23</div>
+                    <div class="module-name">P2P-обмен</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M24</div>
+                    <div class="module-name">Локализация (RU/EN)</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M25</div>
+                    <div class="module-name">Стандарт данных</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M26</div>
+                    <div class="module-name">Монетизация</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M27</div>
+                    <div class="module-name">Метрики и KPI</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M28</div>
+                    <div class="module-name">Honest Wording</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M29</div>
+                    <div class="module-name">Stress Test</div>
+                </div>
+                <div class="module-item">
+                    <div class="module-id">M30</div>
+                    <div class="module-name">Протокол передачи</div>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 32px; color: var(--text-secondary); font-size: 14px;">
+                <strong>Обязательные:</strong> M01, M02, M15 · <strong>Условно обязательный:</strong> M06 (для типов A, B, D)
+            </p>
+        </div>
+    </section>
+
+    <!-- Use Cases -->
+    <section>
+        <div class="container">
+            <div class="section-header">
+                <h2>Сценарии использования</h2>
+                <p>Как Sarcophagus помогает в реальных проектах</p>
+            </div>
+            <div class="use-cases-grid">
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <div class="use-case-icon">🎮</div>
+                        <div>
+                            <h3>Разработка игры</h3>
+                            <div class="use-case-type">Game Development</div>
+                        </div>
+                    </div>
+                    <p>Сохраняйте контекст между сессиями разработки игры. Новый AI сразу понимает геймдизайн, механику и текущий прогресс.</p>
+                    <div class="use-case-modules">
+                        <span class="use-case-module">game-design</span>
+                        <span class="use-case-module">mechanics</span>
+                        <span class="use-case-module">progress</span>
+                    </div>
+                </div>
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <div class="use-case-icon">🌐</div>
+                        <div>
+                            <h3>Веб-приложение</h3>
+                            <div class="use-case-type">Web Development</div>
+                        </div>
+                    </div>
+                    <p>Передавайте контекст между сессиями разработки веб-приложения. Архитектура, компоненты и API остаются в саркофаге.</p>
+                    <div class="use-case-modules">
+                        <span class="use-case-module">architecture</span>
+                        <span class="use-case-module">components</span>
+                        <span class="use-case-module">api</span>
+                    </div>
+                </div>
+                <div class="use-case">
+                    <div class="use-case-header">
+                        <div class="use-case-icon">🔬</div>
+                        <div>
+                            <h3>Исследование</h3>
+                            <div class="use-case-type">Research</div>
+                        </div>
+                    </div>
+                    <p>Сохраняйте результаты исследований, гипотезы и выводы. Новый AI продолжает с того места, где остановился предыдущий.</p>
+                    <div class="use-case-modules">
+                        <span class="use-case-module">hypotheses</span>
+                        <span class="use-case-module">findings</span>
+                        <span class="use-case-module">conclusions</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="roadmap" id="roadmap">
+        <div class="container">
+            <div class="section-header">
+                <h2>Дорожная карта</h2>
+                <p>Дорожная карта отражает текущие направления развития. Архитектурные решения, реализация и сроки имеют отдельные статусы согласования.</p>
+            </div>
+            <div class="roadmap-timeline">
+                <div class="roadmap-item">
+                    <div class="roadmap-version">v2.4.0</div>
+                    <h4>Knowledge OS</h4>
+                    <p>Система управления знаниями с CRUD, импортом/экспортом и Obsidian Gold дизайном.</p>
+                    <span class="roadmap-status status-done">Завершено</span>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-version">v2.5.0</div>
+                    <h4>Universal Constructor</h4>
+                    <p>Расширенный конструктор с поддержкой доменных пакетов и валидацией. Beta-эксперимент.</p>
+                    <span class="roadmap-status status-progress">В разработке (Beta)</span>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-version">v3.0.0</div>
+                    <h4>Knowledge Core</h4>
+                    <p>Целевой контракт sarcophagus.knowledge-core v1.0.0 утверждён. Внедрение во все runtime не выполнено.</p>
+                    <span class="roadmap-status status-planned">Запланировано</span>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-version">v3.1.0</div>
+                    <h4>AI Integration</h4>
+                    <p>Интеграция с AI-моделями для автоматического извлечения контекста.</p>
+                    <span class="roadmap-status status-planned">Запланировано</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Support -->
+    <section>
+        <div class="container">
+            <div class="section-header">
+                <h2>Поддержка проекта</h2>
+                <p>Проект развивается как open-source инструмент</p>
+            </div>
+            <div class="solution-grid" style="max-width: 800px; margin: 0 auto;">
+                <div class="solution-card" style="text-align: center;">
+                    <h3>Открытый исходный код</h3>
+                    <p>Sarcophagus Constructor распространяется под лицензией MIT. Исходный код доступен на GitHub.</p>
+                </div>
+                <div class="solution-card" style="text-align: center;">
+                    <h3>Как поддержать</h3>
+                    <p>Если проект оказался полезен, ты можешь следить за его развитием и поддержать проект после публикации подтверждённых способов поддержки.</p>
+                </div>
+                <div class="solution-card" style="text-align: center;">
+                    <h3>Статус поддержки</h3>
+                    <p>Способы поддержки пока не опубликованы. Проект развивается силами автора.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Specs -->
+    <section class="tech-specs">
+        <div class="container">
+            <div class="section-header">
+                <h2>Технические характеристики</h2>
+                <p>Построено на современных веб-технологиях</p>
+            </div>
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <div class="spec-label">Frontend</div>
+                    <div class="spec-value">Vanilla JS</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Storage</div>
+                    <div class="spec-value">localStorage + IndexedDB</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Export</div>
+                    <div class="spec-value">Markdown / JSON</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Offline-first</div>
+                    <div class="spec-value">Local-first</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">Tests</div>
+                    <div class="spec-value">57/57 Passing</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">License</div>
+                    <div class="spec-value">MIT</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>© 2026 Sarcophagus Constructor. Все права защищены.</p>
+            <p style="margin-top: 8px;">
+                <a href="docs-app/index.html">Конструктор</a> · 
+                <a href="docs-app/universal-constructor.html">Universal Constructor (Beta)</a> · 
+                <a href="https://github.com/zimatoken/sarcophagus-constructor" target="_blank" rel="noopener">GitHub</a>
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

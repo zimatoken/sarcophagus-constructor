@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sarcophagus Constructor — offline-first инструмент для передачи контекста между AI-сессиями. 57 автотестов, 30 модулей, production-ready.">
+    <title>Sarcophagus Constructor — Сохраняем смысл. Передаём интеллект.</title>
+    <link rel="icon" type="image/png" href="docs-app/assets/favicon.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --bg-elevated: #222222;
+            --gold-primary: #d8ad59;
+            --gold-light: #f4d48b;
+            --gold-dark: #b98b3c;
+            --gold-deep: #8a6527;
+            --text-primary: #eee9dc;
+            --text-secondary: #a9a28e;
+            --text-muted: #6b6556;
+            --border: #2a2a2a;
+            --border-gold: rgba(216, 173, 89, 0.3);
+            --success: #77c69a;
+            --warning: #eab308;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* ===== NAVIGATION ===== */
+        nav.top-nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: rgba(10, 10, 10, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 16px 0;
+            transition: all 0.3s;
+        }
+
+        .nav-inner {
+            max-width: 1200px; margin: 0 auto; padding: 0 24px;
+            display: flex; justify-content: space-between; align-items: center; gap: 24px;
+        }
+
+        .logo {
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none; color: var(--text-primary);
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: var(--bg-primary);
+            box-shadow: 0 4px 12px rgba(216, 173, 89, 0.25);
+        }
+
+        .logo-text { font-family: Georgia, serif; font-size: 18px; letter-spacing: 1px; color: var(--gold-primary); }
+        .logo-sub { font-size: 9px; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; }
+
+        .nav-links { display: flex; gap: 28px; list-style: none; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none;
+            font-size: 14px; transition: color 0.2s; position: relative;
+        }
+        .nav-links a:hover { color: var(--gold-primary); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -6px; left: 0; right: 0;
+            height: 2px; background: var(--gold-primary);
+            transform: scaleX(0); transition: transform 0.25s;
+        }
+        .nav-links a:hover::after { transform: scaleX(1); }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+            color: var(--bg-primary); padding: 10px 20px;
+            border-radius: 8px; text-decoration: none;
+            font-weight: 700; font-size: 14px;
+            transition: all 0.25s;
+            box-shadow: 0 4px 14px rgba(216, 173, 89, 0.25);
+        }
+        .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(216, 173, 89, 0.4); }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center;
+            padding: 140px 24px 80px;
+            background:
+                radial-gradient(ellipse at 20% 10%, rgba(216, 173, 89, 0.12), transparent 45%),
+                radial-gradient(ellipse at 80% 80%, rgba(185, 139, 60, 0.08), transparent 50%),
+                linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            position: relative; overflow: hidden;
+        }
+
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(216, 173, 89, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(216, 173, 89, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+            pointer-events: none;
+        }
+
+        .hero-inner { max-width: 1000px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(216, 173, 89, 0.08);
+            border: 1px solid var(--border-gold);
+            color: var(--gold-light);
+            padding: 8px 18px; border-radius: 50px;
+            font-size: 12px; font-weight: 700;
+            letter-spacing: 1.5px; text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+
+        .hero-badge .pulse {
+            width: 8px; height: 8px; background: var(--success);
+            border-radius: 50%; box-shadow: 0 0 0 0 rgba(119, 198, 154, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(119, 198, 154, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(119, 198, 154, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(119, 198, 154, 0); }
+        }
+
+        .hero h1 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: clamp(36px, 7vw, 72px);
+            line-height: 1.05;
+            font-weight: 400;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--text-primary) 20%, var(--gold-light) 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero h1 em { font-style: normal; color: var(--gold-primary); }
+
+        .hero-sub {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--text-secondary);
+            max-width: 720px; margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+
+        .hero-cta-row {
+            display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+            margin-bottom: 56px;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 28px; border-radius: 10px;
+            text-decoration: none; font-weight: 700; font-size: 15px;
+            transition: all 0.25s; cursor: pointer; border: none;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+            color: var(--bg-primary);
+            box-shadow: 0 8px 24px rgba(216, 173, 89, 0.3);
+        }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(216, 173, 89, 0.45); }
+
+        .btn-ghost {
+            background: transparent; color: var(--gold-primary);
+            border: 1px solid var(--border-gold);
+        }
+        .btn-ghost:hover { background: rgba(216, 173, 89, 0.08); border-color: var(--gold-primary); }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 24px; max-width: 800px; margin: 0 auto;
+        }
+
+        .stat {
+            padding: 20px 12px;
+            background: rgba(26, 26, 26, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.25s;
+        }
+        .stat:hover { border-color: var(--border-gold); transform: translateY(-3px); }
+
+        .stat-num {
+            font-family: Georgia, serif;
+            font-size: 36px; font-weight: 700;
+            color: var(--gold-primary); line-height: 1;
+            margin-bottom: 6px;
+        }
+        .stat-lbl {
+            font-size: 11px; color: var(--text-secondary);
+            letter-spacing: 1.5px; text-transform: uppercase;
+        }
+
+        /* ===== SECTIONS ===== */
+        section { padding: 100px 0; position: relative; }
+
+        .section-head { text-align: center; margin-bottom: 64px; }
+
+        .eyebrow {
+            display: inline-block;
+            font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--gold-primary); margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-family: Georgia, serif;
+            font-size: clamp(28px, 4.5vw, 44px);
+            font-weight: 400; line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .section-sub {
+            font-size: 17px; color: var(--text-secondary);
+            max-width: 680px; margin: 0 auto;
+        }
+
+        /* Problem */
+        .problem { background: var(--bg-secondary); }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; }
+
+        .pain-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px; padding: 28px;
+            transition: all 0.3s;
+            position: relative; overflow: hidden;
+        }
+        .pain-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--danger), transparent);
+            opacity: 0.6;
+        }
+        .pain-card:hover { border-color: var(--danger); transform: translateY(-4px); }
+
+        .pain-icon { font-size: 32px; margin-bottom: 16px; display: block; }
+        .pain-card h3 { font-size: 19px; margin-bottom: 10px; color: var(--text-primary); }
+        .pain-card p { color: var(--text-secondary); font-size: 14px; line-height: 1.65; }
+
+        /* Solution */
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .sol-card {
+            background: linear-gradient(145deg, var(--bg-card), #111);
+            border: 1px solid var(--border);
+            border-radius: 14px; padding: 28px;
+            transition: all 0.3s;
+            position: relative; overflow: hidden;
+        }
+        .sol-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .sol-card:hover { border-color: var(--border-gold); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+        .sol-card:hover::before { opacity: 1; }
+
+        .sol-tag {
+            display: inline-block;
+            font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--gold-primary);
+            background: rgba(216, 173, 89, 0.08);
+            border: 1px solid var(--border-gold);
+            padding: 4px 10px; border-radius: 20px;
+            margin-bottom: 16px; font-weight: 700;
+        }
+
+        .sol-card h3 { font-size: 20px; margin-bottom: 12px; color: var(--text-primary); font-family: Georgia, serif; }
+        .sol-card p { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+
+        .sol-card code {
+            display: block; margin-top: 14px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px; color: var(--gold-light);
+            white-space: pre-wrap;
+        }
+
+        /* Metrics */
+        .metrics { background: var(--bg-secondary); }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px; padding: 32px 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .metric-card:hover { border-color: var(--border-gold); transform: translateY(-4px); }
+
+        .metric-num {
+            font-family: Georgia, serif;
+            font-size: 44px; font-weight: 700;
+            color: var(--gold-primary); line-height: 1;
+            margin-bottom: 8px;
+        }
+        .metric-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+        .metric-hint { font-size: 11px; color: var(--text-muted); font-family: 'Courier New', monospace; }
+
+        /* Architecture */
+        .arch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .arch-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px; padding: 28px;
+            transition: all 0.3s;
+        }
+        .arch-card:hover { border-color: var(--border-gold); }
+
+        .arch-head {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 20px; padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .arch-icon {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: var(--bg-primary);
+        }
+
+        .arch-head h3 { font-size: 18px; color: var(--text-primary); }
+        .arch-head small { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+
+        .arch-list { list-style: none; }
+        .arch-list li {
+            padding: 10px 0; font-size: 14px; color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: flex-start; gap: 10px;
+        }
+        .arch-list li:last-child { border-bottom: none; }
+        .arch-list li::before {
+            content: '✓'; color: var(--success); font-weight: 700; flex-shrink: 0;
+        }
+
+        /* Roadmap */
+        .roadmap { background: var(--bg-secondary); }
+
+        .timeline {
+            max-width: 800px; margin: 0 auto;
+            position: relative; padding-left: 40px;
+        }
+
+        .timeline::before {
+            content: ''; position: absolute; left: 12px; top: 12px; bottom: 12px;
+            width: 2px;
+            background: linear-gradient(180deg, var(--gold-primary), var(--gold-dark), transparent);
+        }
+
+        .tl-item {
+            position: relative; margin-bottom: 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px; padding: 24px;
+            transition: all 0.3s;
+        }
+        .tl-item:hover { border-color: var(--border-gold); transform: translateX(4px); }
+
+        .tl-item::before {
+            content: ''; position: absolute; left: -34px; top: 28px;
+            width: 14px; height: 14px; border-radius: 50%;
+            background: var(--gold-primary);
+            border: 3px solid var(--bg-secondary);
+            box-shadow: 0 0 0 2px var(--gold-primary);
+        }
+
+        .tl-item.upcoming::before { background: var(--text-muted); box-shadow: 0 0 0 2px var(--text-muted); }
+
+        .tl-version {
+            font-family: Georgia, serif;
+            font-size: 13px; color: var(--gold-primary);
+            letter-spacing: 2px; text-transform: uppercase;
+            margin-bottom: 6px; font-weight: 700;
+        }
+
+        .tl-item h4 { font-size: 18px; margin-bottom: 10px; color: var(--text-primary); }
+        .tl-item p { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+
+        .tl-status {
+            display: inline-block;
+            font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+            padding: 3px 10px; border-radius: 20px;
+            margin-top: 12px; font-weight: 700;
+        }
+        .tl-status.done { background: rgba(119, 198, 154, 0.1); color: var(--success); border: 1px solid rgba(119, 198, 154, 0.3); }
+        .tl-status.next { background: rgba(216, 173, 89, 0.1); color: var(--gold-primary); border: 1px solid var(--border-gold); }
+
+        /* Investment */
+        .inv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .inv-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 32px 28px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .inv-card:hover { transform: translateY(-6px); border-color: var(--border-gold); }
+
+        .inv-card.featured {
+            border: 2px solid var(--gold-primary);
+            background: linear-gradient(145deg, rgba(216, 173, 89, 0.08), var(--bg-card));
+            transform: scale(1.03);
+        }
+        .inv-card.featured:hover { transform: scale(1.03) translateY(-6px); }
+
+        .inv-ribbon {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+            color: var(--bg-primary);
+            padding: 4px 16px; border-radius: 20px;
+            font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        .inv-tier { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-primary); margin-bottom: 8px; font-weight: 700; }
+        .inv-amount {
+            font-family: Georgia, serif;
+            font-size: 40px; color: var(--text-primary);
+            margin-bottom: 24px; font-weight: 700;
+        }
+        .inv-amount small { font-size: 16px; color: var(--text-secondary); }
+
+        .inv-features {
+            list-style: none; text-align: left;
+            margin-bottom: 28px;
+        }
+        .inv-features li {
+            padding: 10px 0; font-size: 13px; color: var(--text-secondary);
+            border-bottom: 1px dashed var(--border);
+            display: flex; align-items: flex-start; gap: 10px;
+        }
+        .inv-features li:last-child { border-bottom: none; }
+        .inv-features li::before { content: '✓'; color: var(--gold-primary); font-weight: 700; flex-shrink: 0; }
+
+        .inv-btn {
+            display: block; width: 100%;
+            padding: 12px; border-radius: 10px;
+            text-decoration: none; font-weight: 700; font-size: 14px;
+            transition: all 0.25s;
+        }
+        .inv-btn.primary {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+            color: var(--bg-primary);
+        }
+        .inv-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(216, 173, 89, 0.3); }
+        .inv-btn.secondary {
+            background: transparent; color: var(--gold-primary);
+            border: 1px solid var(--border-gold);
+        }
+        .inv-btn.secondary:hover { background: rgba(216, 173, 89, 0.08); }
+
+        /* Philosophy quote */
+        .quote-section {
+            padding: 80px 24px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary));
+            text-align: center;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .quote-mark { font-size: 60px; color: var(--gold-primary); opacity: 0.3; line-height: 1; }
+        .quote-text {
+            font-family: Georgia, serif;
+            font-size: clamp(20px, 3vw, 28px);
+            color: var(--text-primary); max-width: 800px;
+            margin: 0 auto 16px; line-height: 1.5; font-style: italic;
+        }
+        .quote-author { font-size: 14px; color: var(--gold-primary); letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+
+        /* Final CTA */
+        .final-cta {
+            text-align: center; padding: 100px 24px;
+            background:
+                radial-gradient(ellipse at 50% 50%, rgba(216, 173, 89, 0.08), transparent 60%),
+                var(--bg-primary);
+        }
+
+        .final-cta h2 {
+            font-family: Georgia, serif;
+            font-size: clamp(28px, 5vw, 44px);
+            margin-bottom: 16px;
+        }
+        .final-cta p { color: var(--text-secondary); font-size: 17px; margin-bottom: 32px; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        /* Footer */
+        footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 48px 24px 32px;
+        }
+
+        .footer-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-brand h4 { font-family: Georgia, serif; color: var(--gold-primary); font-size: 18px; margin-bottom: 12px; letter-spacing: 1px; }
+        .footer-brand p { color: var(--text-secondary); font-size: 13px; line-height: 1.7; max-width: 320px; }
+
+        .footer-col h5 { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-primary); margin-bottom: 16px; }
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 8px; }
+        .footer-col a { color: var(--text-secondary); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+        .footer-col a:hover { color: var(--gold-primary); }
+
+        .footer-bottom {
+            max-width: 1200px; margin: 32px auto 0;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+            color: var(--text-muted); font-size: 12px;
+        }
+
+        .footer-bottom .tag { color: var(--gold-primary); font-family: 'Courier New', monospace; }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-up { animation: fadeUp 0.7s ease-out both; }
+        .d1 { animation-delay: 0.1s; }
+        .d2 { animation-delay: 0.2s; }
+        .d3 { animation-delay: 0.3s; }
+        .d4 { animation-delay: 0.4s; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .nav-links { display: none; }
+            .footer-inner { grid-template-columns: 1fr; text-align: center; }
+            .footer-brand p { margin: 0 auto; }
+            .inv-card.featured { transform: none; }
+            .inv-card.featured:hover { transform: translateY(-6px); }
+        }
+
+        @media (max-width: 560px) {
+            section { padding: 64px 0; }
+            .hero { padding: 120px 16px 60px; }
+            .hero-stats { grid-template-columns: repeat(2, 1fr); }
+            .timeline { padding-left: 28px; }
+            .timeline::before { left: 8px; }
+            .tl-item::before { left: -26px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="top-nav">
+    <div class="nav-inner">
+        <a href="#" class="logo">
+            <div class="logo-icon">🛡️</div>
+            <div>
+                <div class="logo-text">SARCOPHAGUS</div>
+                <div class="logo-sub">CONSTRUCTOR v2.4</div>
+            </div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#problem">Проблема</a></li>
+            <li><a href="#solution">Решение</a></li>
+            <li><a href="#metrics">Метрики</a></li>
+            <li><a href="#architecture">Архитектура</a></li>
+            <li><a href="#roadmap">Roadmap</a></li>
+            <li><a href="#invest">Поддержать</a></li>
+        </ul>
+        <a href="docs-app/index.html" class="nav-cta">Открыть Конструктор →</a>
+    </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-badge fade-up">
+            <span class="pulse"></span>
+            PRODUCTION-READY · v2.4.0 · OBSIDIAN GOLD
+        </div>
+
+        <h1 class="fade-up d1">
+            Сохраняем <em>смысл</em>.<br>
+            Передаём <em>интеллект</em>.
+        </h1>
+
+        <p class="hero-sub fade-up d2">
+            Offline-first инструмент для передачи контекста между AI-сессиями.
+            Структурированные документы, которые сохраняют философию, архитектуру,
+            доказательства и следующие шаги проекта — чтобы новый AI продолжил работу
+            с того же места, а не начинал с нуля.
+        </p>
+
+        <div class="hero-cta-row fade-up d3">
+            <a href="docs-app/index.html" class="btn btn-gold">
+                🚀 Открыть Конструктор
+            </a>
+            <a href="#solution" class="btn btn-ghost">
+                Как это работает
+            </a>
+        </div>
+
+        <div class="hero-stats fade-up d4">
+            <div class="stat">
+                <div class="stat-num">57/57</div>
+                <div class="stat-lbl">Автотестов</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">30</div>
+                <div class="stat-lbl">Модулей</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">100%</div>
+                <div class="stat-lbl">Offline</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">0</div>
+                <div class="stat-lbl">Зависимостей</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROBLEM ===== -->
+<section id="problem" class="problem">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">Знакомая боль</div>
+            <h2 class="section-title">AI забывает. Ты теряешь часы.</h2>
+            <p class="section-sub">
+                Каждая новая сессия с AI — это повторное объяснение того, что уже было рассказано вчера.
+                Это не проблема AI. Это проблема передачи контекста.
+            </p>
+        </div>
+
+        <div class="grid-3">
+            <div class="pain-card">
+                <span class="pain-icon">😵</span>
+                <h3>Контекст испаряется</h3>
+                <p>Ты потратил 3 часа, объясняя AI архитектуру проекта. Через 20 сообщений он предлагает React для Vanilla JS приложения. Всё начинается заново.</p>
+            </div>
+
+            <div class="pain-card">
+                <span class="pain-icon">📝</span>
+                <h3>Хаос в промптах</h3>
+                <p>Важные детали тонут в переписке. Принципы, запреты, статус компонентов — всё это размазано по десяткам сообщений без структуры.</p>
+            </div>
+
+            <div class="pain-card">
+                <span class="pain-icon">🔁</span>
+                <h3>Повторная работа</h3>
+                <p>Каждый новый AI-ассистент — это новый онбординг. Команда тратит дни на пересказ того, что уже зафиксировано в голове одного человека.</p>
+            </div>
+
+            <div class="pain-card">
+                <span class="pain-icon">🔒</span>
+                <h3>Приватность под угрозой</h3>
+                <p>Облачные решения требуют загрузки кода, архитектуры и бизнес-логики на сторонние серверы. Для Enterprise-проектов это стоп-фактор.</p>
+            </div>
+
+            <div class="pain-card">
+                <span class="pain-icon">🤥</span>
+                <h3>Галлюцинации</h3>
+                <p>Без явного списка «что НЕ решено» AI уверенно выдумывает ответы на открытые вопросы. Это стоит денег и доверия.</p>
+            </div>
+
+            <div class="pain-card">
+                <span class="pain-icon">⏱️</span>
+                <h3>Нет «следующего шага»</h3>
+                <p>Даже если контекст восстановлен, новый AI не понимает, на чём остановился проект. Он начинает с того, что уже сделано.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SOLUTION ===== -->
+<section id="solution">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">Решение</div>
+            <h2 class="section-title">Саркофаг — переносимый паспорт проекта</h2>
+            <p class="section-sub">
+                Структурированный документ, который AI читает за 30 секунд
+                и сразу понимает: что это за проект, куда он движется и где остановился.
+            </p>
+        </div>
+
+        <div class="solution-grid">
+            <div class="sol-card">
+                <span class="sol-tag">Механизм 1</span>
+                <h3>🟢 SHORT CAPSULE</h3>
+                <p>Одна страница. Название, версия, дата, статус, тип, суть, архитектура, главное правило, следующий шаг. AI читает за 30 секунд и понимает, где вы остановились.</p>
+                <code>### 🟢 SHORT CAPSULE: TAX SHIELD v3.7
+**Статус:** 🟡 | **Тип:** Сложное ядро
+**Главное правило:** Достоверность → Архитектура → Реализация</code>
+            </div>
+
+            <div class="sol-card">
+                <span class="sol-tag">Механизм 2</span>
+                <h3>📜 FULL SARCOPHAGUS</h3>
+                <p>Полный паспорт проекта: философия, архитектура, активированные модули, опциональные блоки, памятка для AI, критически важные заметки. Для глубокого погружения.</p>
+                <code># 🛡️ TAX SHIELD
+## 1. Философия / Принципы
+## 2. Назначение
+## 3. Архитектура
+## 4. Модули (M01–M30)
+## 5. Опциональные блоки
+## 6. Памятка для AI</code>
+            </div>
+
+            <div class="sol-card">
+                <span class="sol-tag">Механизм 3</span>
+                <h3>🧠 Knowledge OS</h3>
+                <p>Расширенный режим с картой знаний, доказательствами и графом связей. 9 эпистемических типов: FACT, DECISION, ASSUMPTION, PLAN, UNKNOWN, REQUIREMENT, CONSTRAINT, RISK, QUESTION.</p>
+                <code>FACT → DECISION → CONSTRAINT
+   ↘        ↙
+     RISK → PLAN</code>
+            </div>
+
+            <div class="sol-card">
+                <span class="sol-tag">Механизм 4</span>
+                <h3>🚨 Диагност</h3>
+                <p>Локальный эвристический алгоритм. Ты описываешь проблему своими словами — он подбирает тип проекта и рекомендуемые модули. Честно помечен как эвристика, а не AI.</p>
+                <code>«Игроки скачивают игру, но бросают
+ через 5 минут»
+→ Тип A, модули: Фундамент, Компас,
+  Игровая площадка, Аптечка</code>
+            </div>
+
+            <div class="sol-card">
+                <span class="sol-tag">Механизм 5</span>
+                <h3>📚 Готовые шаблоны</h3>
+                <p>Начни с проверенного саркофага из реальных проектов. TAX SHIELD (Enterprise), Золотой Инвестор (продукт), SOS UNIVERSAL (экосистема), Blank (чистый лист).</p>
+                <code>🏗️ TAX SHIELD      — Enterprise
+💰 Золотой Инвестор — Продукт
+🚑 SOS UNIVERSAL    — Экосистема
+📄 Новый проект     — Blank</code>
+            </div>
+
+            <div class="sol-card">
+                <span class="sol-tag">Механизм 6</span>
+                <h3>💡 Быстрые примеры</h3>
+                <p>Кнопка 💡 рядом с каждым полем показывает пример из реального проекта. Не нужно придумывать с нуля — адаптируй готовое под себя.</p>
+                <code>«1. Руль у пользователя.
+ 2. Факт отдельно от плана.
+ 3. Offline-first.»
+— пример для поля «Философия»</code>
+            </div>
+
+            <div class="sol-card">
+                <span class="sol-tag">Механизм 7</span>
+                <h3>📦 Экспорт и импорт</h3>
+                <p>Markdown для людей, JSON для машин. Умное именование файлов, предпросмотр, копирование в буфер, восстановление черновика из бэкапа.</p>
+                <code>SHORT_TAX_SHIELD_v3.7.md
+FULL_TAX_SHIELD_v3.7.md
+SARCOPHAGUS_TAX_SHIELD.json</code>
+            </div>
+
+            <div class="sol-card">
+                <span class="sol-tag">Механизм 8</span>
+                <h3>🛡️ Безопасность</h3>
+                <p>Все данные живут только в твоём браузере. XSS-защита через escapeHtml. Строгая валидация импорта. Никаких серверов, никакой телеметрии.</p>
+                <code>localStorage:
+  sarcophagus_draft_v2
+  sarcophagus-knowledge-os
+Сервер: отсутствует</code>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== QUOTE ===== -->
+<section class="quote-section">
+    <div class="quote-mark">"</div>
+    <p class="quote-text">Приложение — твой штурман. Но руль — у тебя.</p>
+    <div class="quote-author">— Философия Sarcophagus Constructor</div>
+</section>
+
+<!-- ===== METRICS ===== -->
+<section id="metrics" class="metrics">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">Проверенные цифры</div>
+            <h2 class="section-title">Не обещания. Факты из кода.</h2>
+            <p class="section-sub">Каждая цифра подтверждена автотестами и статическим анализом.</p>
+        </div>
+
+        <div class="metric-grid">
+            <div class="metric-card">
+                <div class="metric-num">57</div>
+                <div class="metric-label">Автотестов проходят</div>
+                <div class="metric-hint">npm test · exit 0</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">30</div>
+                <div class="metric-label">Модулей в библиотеке</div>
+                <div class="metric-hint">M01–M30</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">4</div>
+                <div class="metric-label">Типа проектов</div>
+                <div class="metric-hint">A · B · C · D</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">9</div>
+                <div class="metric-label">Эпистемических типов</div>
+                <div class="metric-hint">FACT → QUESTION</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">3</div>
+                <div class="metric-label">Независимых runtime</div>
+                <div class="metric-hint">UOD-01 Option C</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">0</div>
+                <div class="metric-label">Runtime-зависимостей</div>
+                <div class="metric-hint">Чистый Vanilla JS</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">4</div>
+                <div class="metric-label">Готовых шаблона</div>
+                <div class="metric-hint">TAX · ЗИ · SOS · Blank</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-num">6</div>
+                <div class="metric-label">Методов поддержки</div>
+                <div class="metric-hint">СБП · Т · 4 крипты</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ARCHITECTURE ===== -->
+<section id="architecture">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">Под капотом</div>
+            <h2 class="section-title">Три независимых runtime</h2>
+            <p class="section-sub">
+                Честная архитектура: никакого смешивания, никаких скрытых зависимостей.
+                Каждый runtime живёт своей жизнью, но делит общую библиотеку модулей.
+            </p>
+        </div>
+
+        <div class="arch-grid">
+            <div class="arch-card">
+                <div class="arch-head">
+                    <div class="arch-icon">🛡️</div>
+                    <div>
+                        <h3>Constructor v2.4</h3>
+                        <small>Primary · Production</small>
+                    </div>
+                </div>
+                <ul class="arch-list">
+                    <li>5-этапный wizard (0–4)</li>
+                    <li>Режим Диагноста (локальная эвристика)</li>
+                    <li>4 готовых шаблона проектов</li>
+                    <li>Быстрые примеры 💡 у каждого поля</li>
+                    <li>Экспорт/Импорт JSON с валидацией</li>
+                    <li>Блок поддержки (6 методов)</li>
+                    <li>GitHub Pages деплой через Actions</li>
+                    <li>Хранилище: <code>sarcophagus_draft_v2</code></li>
+                </ul>
+            </div>
+
+            <div class="arch-card">
+                <div class="arch-head">
+                    <div class="arch-icon">🧠</div>
+                    <div>
+                        <h3>Knowledge OS</h3>
+                        <small>Advanced · Obsidian Gold</small>
+                    </div>
+                </div>
+                <ul class="arch-list">
+                    <li>Карта знаний и граф связей</li>
+                    <li>9 эпистемических типов</li>
+                    <li>CRUD для знаний и доказательств</li>
+                    <li>UUID-идентификация записей</li>
+                    <li>ZIP-экспорт (4 файла)</li>
+                    <li>IndexedDB-адаптер (эксперимент)</li>
+                    <li>Изоляция редактирования</li>
+                    <li>Хранилище: <code>sarcophagus-knowledge-os</code></li>
+                </ul>
+            </div>
+
+            <div class="arch-card">
+                <div class="arch-head">
+                    <div class="arch-icon">🔬</div>
+                    <div>
+                        <h3>Universal Constructor</h3>
+                        <small>Beta · Research</small>
+                    </div>
+                </div>
+                <ul class="arch-list">
+                    <li>Universal Knowledge Model (UKM)</li>
+                    <li>KnowledgeObject + KnowledgeStatement</li>
+                    <li>Domain Module Registry</li>
+                    <li>Asymmetric Compatibility Layer</li>
+                    <li>6 доменных сценариев (включая Farm)</li>
+                    <li>Schema Versioning (D31 minimal)</li>
+                    <li>Аудит-события (append-only)</li>
+                    <li>Статус: PROPOSED, не production</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ROADMAP ===== -->
+<section id="roadmap" class="roadmap">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">Куда движется</div>
+            <h2 class="section-title">Дорожная карта</h2>
+            <p class="section-sub">
+                Каждая версия решает конкретную задачу. Никаких обещаний «когда-нибудь» —
+                только то, что уже зафиксировано в UOD-решениях.
+            </p>
+        </div>
+
+        <div class="timeline">
+            <div class="tl-item">
+                <div class="tl-version">v2.4.0</div>
+                <h4>Production Hardening</h4>
+                <p>30 модулей, 57 автотестов, деплой на GitHub Pages, блок поддержки в Obsidian Gold, шаблоны, быстрые примеры, Knowledge OS с CRUD. Текущая версия.</p>
+                <span class="tl-status done">✓ Done</span>
+            </div>
+
+            <div class="tl-item">
+                <div class="tl-version">v2.5.0</div>
+                <h4>Logic Auditor</h4>
+                <p>Перекрёстная проверка противоречий между полями. AI не сможет предложить изменение, которое противоречит философии проекта или статусу компонента в M03.</p>
+                <span class="tl-status next">→ Next</span>
+            </div>
+
+            <div class="tl-item upcoming">
+                <div class="tl-version">v2.6.0</div>
+                <h4>Evidence Control</h4>
+                <p>Строгие поля FACT / HYPOTHESIS / UNKNOWN в UI wizard. Каждое утверждение должно иметь статус достоверности и ссылку на доказательство.</p>
+            </div>
+
+            <div class="tl-item upcoming">
+                <div class="tl-version">v2.7.0</div>
+                <h4>Guided Interview</h4>
+                <p>Динамическое ветвление вопросов внутри этапов. Конструктор сам решает, что спросить следующим, на основе уже полученных ответов.</p>
+            </div>
+
+            <div class="tl-item upcoming">
+                <div class="tl-version">v3.0.0</div>
+                <h4>Unified Knowledge Engine</h4>
+                <p>Единый движок знаний: конструктор + преподаватель + аудитор + Universal Constructor. Runtime extensibility через DomainModule без изменения ядра.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== INVESTMENT ===== -->
+<section id="invest">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">Поддержать развитие</div>
+            <h2 class="section-title">Open-source. Free forever. Но поддержка важна.</h2>
+            <p class="section-sub">
+                Инструмент бесплатный и останется бесплатным.
+                Если он сэкономил тебе часы — можешь сказать спасибо.
+                Это вдохновляет делать его лучше и быстрее.
+            </p>
+        </div>
+
+        <div class="inv-grid">
+            <div class="inv-card">
+                <div class="inv-tier">🥉 Bronze</div>
+                <div class="inv-amount">500 <small>₽</small></div>
+                <ul class="inv-features">
+                    <li>Имя в README.md проекта</li>
+                    <li>Доступ к закрытому Telegram-каналу</li>
+                    <li>Ранний доступ к новым функциям</li>
+                    <li>Голос в roadmap-опросах</li>
+                </ul>
+                <a href="docs-app/index.html" class="inv-btn secondary">Поддержать</a>
+            </div>
+
+            <div class="inv-card featured">
+                <div class="inv-ribbon">Популярный</div>
+                <div class="inv-tier">🥈 Silver</div>
+                <div class="inv-amount">2 000 <small>₽</small></div>
+                <ul class="inv-features">
+                    <li>Всё из Bronze</li>
+                    <li>Приоритетная поддержка</li>
+                    <li>Участие в бета-тестировании</li>
+                    <li>Влияние на приоритеты roadmap</li>
+                    <li>Персональный шаблон под твой проект</li>
+                </ul>
+                <a href="docs-app/index.html" class="inv-btn primary">Поддержать</a>
+            </div>
+
+            <div class="inv-card">
+                <div class="inv-tier">🥇 Gold</div>
+                <div class="inv-amount">10 000 <small>₽</small></div>
+                <ul class="inv-features">
+                    <li>Всё из Silver</li>
+                    <li>Персональная 30-мин консультация</li>
+                    <li>Кастомные модули под ваш проект</li>
+                    <li>Логотип на лендинге проекта</li>
+                    <li>Ранний доступ к v3.0</li>
+                </ul>
+                <a href="docs-app/index.html" class="inv-btn secondary">Поддержать</a>
+            </div>
+        </div>
+
+        <p style="text-align:center; margin-top: 32px; font-size: 12px; color: var(--text-muted); max-width: 600px; margin-left:auto; margin-right:auto;">
+            Добровольное пожертвование. Услуги не оказываются, товар не поставляется.
+            Поддержка доступна через СБП, Т-Банк, USDT (EVM/TRC-20), Bitcoin, Solana —
+            6 независимых каналов.
+        </p>
+    </div>
+</section>
+
+<!-- ===== FINAL CTA ===== -->
+<section class="final-cta">
+    <h2>Готов начать?</h2>
+    <p>
+        Создай свой первый саркофаг за 5 минут.
+        Без регистрации. Без сервера. Без компромиссов с приватностью.
+    </p>
+    <div class="hero-cta-row" style="margin-bottom: 0;">
+        <a href="docs-app/index.html" class="btn btn-gold">🛡️ Открыть Конструктор v2.4</a>
+        <a href="docs-app/universal-constructor.html" class="btn btn-ghost">🔬 Universal Constructor (Beta)</a>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <h4>SARCOPHAGUS CONSTRUCTOR</h4>
+            <p>
+                Offline-first инструмент для фиксации контекста и передачи проекта между AI-сессиями.
+                Разработан Максимом при поддержке Турбо ZX и Джин ЛИ.
+                Open-source. Local-first. AI-ready.
+            </p>
+        </div>
+
+        <div class="footer-col">
+            <h5>Продукты</h5>
+            <ul>
+                <li><a href="docs-app/index.html">Constructor v2.4</a></li>
+                <li><a href="docs-app/index.html">Knowledge OS</a></li>
+                <li><a href="docs-app/universal-constructor.html">Universal (Beta)</a></li>
+                <li><a href="web/index.html">Legacy v1.4</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h5>Ресурсы</h5>
+            <ul>
+                <li><a href="https://github.com/zimatoken/sarcophagus-constructor">GitHub</a></li>
+                <li><a href="docs/USER_GUIDE_v1.0.md">Руководство</a></li>
+                <li><a href="CHANGELOG.md">Changelog</a></li>
+                <li><a href="#invest">Поддержать</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <div>© 2026 Sarcophagus Constructor · MIT License</div>
+        <div class="tag">v2.4.0 · 57/57 tests · Obsidian Gold · Руль у тебя</div>
+    </div>
+</footer>
+
+</body>
+</html>

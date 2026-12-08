@@ -15,12 +15,12 @@ for (const module of sandbox.__library.modules) {
   if (!module.id || ids.has(module.id)) throw new Error(`Duplicate/empty module ID: ${module.id}`);
   ids.add(module.id);
 }
-for (const file of ['docs-app/index-v2.html','docs-app/constructor-v2.js','docs-app/library-v2.js','docs-app/styles.css']) {
+for (const file of ['docs-app/index.html','docs-app/constructor-v2.js','docs-app/library-v2.js','docs-app/styles.css']) {
   if (!existsSync(join(root,file))) throw new Error(`Missing runtime file: ${file}`);
 }
 const v2Source = readFileSync(join(root,'docs-app/constructor-v2.js'),'utf8');
-if (!v2Source.includes('../web/assets/icons/')) throw new Error('v2 must reference shared icon assets');
-for (const file of readdirSync(join(root,'web/assets/icons'))) {
-  if (!existsSync(join(root,'web/assets/icons',file))) throw new Error(`Missing shared icon: ${file}`);
+if (!v2Source.includes('assets/icons/')) throw new Error('v2 must reference icon assets');
+for (const file of readdirSync(join(root,'docs-app/assets/icons'))) {
+  if (!existsSync(join(root,'docs-app/assets/icons',file))) throw new Error(`Missing v2 icon: ${file}`);
 }
-console.log(`Static check passed: ${jsFiles.length} JS files parsed, ${ids.size} unique modules, shared v2 icon path valid.\n`);
+console.log(`Static check passed: ${jsFiles.length} JS files parsed, ${ids.size} unique modules, v2 icon path valid.\n`);

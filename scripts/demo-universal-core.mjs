@@ -1,0 +1,27 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createProject, createKnowledge, createEvidence, createRelationship, DomainRegistry, generatePortableSarcophagus, restorePortableSarcophagus, validateProject } from '../src/universal-core/index.mjs';
+import { EXAMPLE_DOMAINS, DOMAIN_PROJECT_FIXTURES } from '../src/universal-core/domain-packs/examples.mjs';
+
+const registry = new DomainRegistry();
+for (const domain of EXAMPLE_DOMAINS) registry.register(domain);
+const now = new Date().toISOString();
+const project = createProject({ name: 'Synthetic cross-domain demonstration', description: 'A portable example independent of legacy application data.', domains: [{ id: 'synthetic.unfamiliar/v1', version: '1.0.0', metadata: { field: 'unrepresented before this demo' } }], objectives: ['Demonstrate extension registration and round trip'], context: { fixtureSet: 'seven-project-universal-acceptance' }, now });
+const provenance = { origin: 'USER_INPUT', actorType: 'HUMAN', actorId: 'demo-user' };
+const record = createKnowledge(project, { content: 'The synthetic domain data stays namespaced.', kind: 'FACT', provenance, now });
+const evidence = createEvidence(project, { type: 'DEMO_OBSERVATION', source: { uri: 'urn:demo:observation' }, description: 'Observed in this isolated demonstration.', provenance, now });
+createRelationship(project, { source: { entityType: 'EVIDENCE', id: evidence.id }, target: { entityType: 'KNOWLEDGE', id: record.id }, type: 'SUPPORTS', provenance, now });
+project.extensions['synthetic.unfamiliar/v1'] = { structuredValue: { independent: true } };
+const report = validateProject(project, { registry });
+if (!report.valid) throw new Error(report.errors.join('; '));
+const files = generatePortableSarcophagus(project, { registry });
+const restored = restorePortableSarcophagus(files, { registry });
+if (!validateProject(restored, { registry }).valid) throw new Error('Restored project failed validation');
+const outputDir = resolve(process.argv[2] ?? join(tmpdir(), 'sarcophagus-universal-core-demo'));
+await mkdir(outputDir, { recursive: true });
+for (const [name, content] of files) await writeFile(join(outputDir, name), content, 'utf8');
+console.log(`Domain fixtures available: ${DOMAIN_PROJECT_FIXTURES.length}; synthetic new domain: accepted.`);
+console.log(`Portable files: ${[...files.keys()].join(', ')}`);
+console.log(`Restored project: ${restored.project.name}; records=${restored.records.length}; evidence=${restored.evidence.length}; relationships=${restored.relationships.length}.`);
+console.log(`Output: ${outputDir}`);

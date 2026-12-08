@@ -1,0 +1,17 @@
+# Зависимости
+node_modules/
+
+# Логи и системный мусор
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+
+# Временные артефакты аудита (скриншоты и тесты)
+phase1c1-browser-evidence/
+phase2a1-browser-evidence/
+*.zip
+
+# Локальные настройки
+.env

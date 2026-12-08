@@ -19,7 +19,7 @@
 - **Details:** Added "📚 Выбрать из базы" buttons for Philosophy/Architecture/CriticalNotes fields with preset modal and insertion logic
 
 ### Test Results
-- **Automated Tests:** 47/47 passed ✅
+- **Automated Tests:** 57/57 passed ✅
 - **Static Analysis:** Passed ✅
 - **V3 Functionality Tests:** 8/8 passed ✅
 
@@ -82,7 +82,9 @@ Node.js 18+; внешние npm-зависимости не нужны.
 
 | Версия | Назначение |
 |---|---|
-| `docs-app/index.html` | Основная усиленная версия v2.4.0 (MVP v1.0) |
+| `docs-app/index.html` | Основная версия v2.4.0 (Production MVP) |
+| `docs-app/universal-constructor.html` | Universal Constructor — Beta-эксперимент |
+| `web/v3/index.html` | Knowledge OS v3.0 — Архивный runtime |
 | `web/index.html` | Классическая v1.4 — сохранена для совместимости |
 
 Корневая `index.html` содержит выбор версии. Исходная v1.4 не удалялась и не переписывалась.
@@ -183,10 +185,11 @@ The current hardened release validates imported JSON before replacing the draft,
 **Data safety note:** drafts are stored in this browser profile using `localStorage`; they are not synced to another device and can be lost if browser site data is cleared. Export a JSON backup before major edits, browser cleanup, or moving to another computer.
 
 ## 💎 Поддержать проект
-Если Конструктор Саркофагов сэкономил вам время, вы можете поддержать его развитие:
-- **СБП / Т-Банк:** [Ваша ссылка или номер]
-- **Криптовалюта:** USDT (EVM/TRC-20), BTC, SOL (адреса доступны в интерфейсе приложения)
+Проект развивается как open-source инструмент под лицензией MIT. Если Конструктор Саркофагов сэкономил вам время, вы можете:
+- Следить за развитием проекта на GitHub
+- Сообщать о багах и предлагать улучшения
+- Поддерживать проект после публикации подтверждённых способов поддержки
 
-Canonical Runtime: docs-app/index.html (Production MVP). Остальные — Legacy/Experimental.
+Canonical Runtime: docs-app/index.html (Production MVP). Universal Constructor — Beta-эксперимент. Web v3 — Архивный runtime.
 
 *Добровольное пожертвование. Услуги не оказываются.*

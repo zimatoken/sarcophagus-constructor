@@ -44,6 +44,14 @@ const KO_MODULES = [
     ["M30", "Инновации", "R&D, эксперименты и исследования"]
 ];
 
+// P0.2: display labels for stored knowledge kinds (values unchanged)
+const KO_KIND_LABELS = {
+    "FACT": "Факт", "ASSUMPTION": "Предположение", "PLAN": "План", "UNKNOWN": "Неизвестное",
+    "DECISION": "Решение", "REQUIREMENT": "Требование", "CONSTRAINT": "Ограничение",
+    "RISK": "Риск", "QUESTION": "Вопрос"
+};
+const KOkindLabel = kind => KO_KIND_LABELS[kind] || kind;
+
 // Fresh data structure
 function KOfreshData() {
     return {
@@ -192,13 +200,13 @@ function KOrenderKnowledge() {
         <div class="ko-module" style="display:block; margin:8px 0">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px">
                 <div style="flex:1">
-                    <span class="ko-pill">${k.kind}</span>
+                    <span class="ko-pill">${KOescapeHtml(KOkindLabel(k.kind))}</span>
                     <div style="margin-top:6px">${KOescapeHtml(k.text)}</div>
                     <div class="ko-muted ko-small">${new Date(k.createdAt).toLocaleString("ru-RU")}</div>
                 </div>
                 <div class="ko-actions" style="margin:0; flex-shrink:0">
-                    <button class="ko-action-btn ko-edit-btn" onclick="KOstartEditKnowledge('${k.id}')" title="Редактировать запись">✏️</button>
-                    <button class="ko-action-btn ko-delete-btn" onclick="KOdeleteKnowledge('${k.id}')" title="Удалить запись">🗑️</button>
+                    <button class="ko-action-btn ko-edit-btn" data-ko-action="edit" data-ko-id="${KOescapeHtml(k.id)}" title="Редактировать запись">✏️</button>
+                    <button class="ko-action-btn ko-delete-btn" data-ko-action="delete" data-ko-id="${KOescapeHtml(k.id)}" title="Удалить запись">🗑️</button>
                 </div>
             </div>
         </div>
@@ -244,8 +252,8 @@ function KOrenderEvidence() {
                     <div class="ko-muted ko-small">${new Date(e.createdAt).toLocaleString("ru-RU")}</div>
                 </div>
                 <div class="ko-actions" style="margin:0; flex-shrink:0">
-                    <button class="ko-action-btn ko-edit-btn" onclick="KOstartEditEvidence('${e.id}')" title="Редактировать запись">✏️</button>
-                    <button class="ko-action-btn ko-delete-btn" onclick="KOdeleteEvidence('${e.id}')" title="Удалить запись">🗑️</button>
+                    <button class="ko-action-btn ko-edit-btn" data-ko-action="edit" data-ko-id="${KOescapeHtml(e.id)}" title="Редактировать запись">✏️</button>
+                    <button class="ko-action-btn ko-delete-btn" data-ko-action="delete" data-ko-id="${KOescapeHtml(e.id)}" title="Удалить запись">🗑️</button>
                 </div>
             </div>
         </div>
@@ -272,6 +280,8 @@ function KOupdateKnowledge(id, kind, text) {
 function KOdeleteKnowledge(id) {
     const index = KOdata.knowledge.findIndex(k => k.id === id);
     if (index === -1) return;
+    
+    if (!confirm("Удалить эту запись знания?")) return;
     
     KOdata.knowledge.splice(index, 1);
     KOpersist();
@@ -345,6 +355,8 @@ function KOupdateEvidence(id, claim, type, source, result) {
 function KOdeleteEvidence(id) {
     const index = KOdata.evidence.findIndex(e => e.id === id);
     if (index === -1) return;
+    
+    if (!confirm("Удалить это доказательство?")) return;
     
     KOdata.evidence.splice(index, 1);
     KOpersist();
@@ -432,7 +444,7 @@ function KOrenderGraph() {
         x: 350,
         y: 125,
         r: 14,
-        label: KOdata.project.name || "PROJECT",
+        label: KOdata.project.name || "ПРОЕКТ",
         type: "project"
     });
     
@@ -477,7 +489,7 @@ function KOrenderGraph() {
             x: pos.x,
             y: pos.y,
             r: 8,
-            label: kind,
+            label: KOkindLabel(kind),
             type: "kind",
             color: typeColors[kind] || "#e3bd70"
         });
@@ -509,7 +521,7 @@ function KOrenderGraph() {
             x: 600,
             y: 50,
             r: 8,
-            label: `MODULES (${KOdata.modules.length})`,
+            label: `МОДУЛИ (${KOdata.modules.length})`,
             type: "modules"
         });
         edges.push({ from: projectNodeId, to: moduleNodeId });
@@ -523,7 +535,7 @@ function KOrenderGraph() {
             x: 100,
             y: 50,
             r: 8,
-            label: `EVIDENCE (${KOdata.evidence.length})`,
+            label: `ДОКАЗАТЕЛЬСТВА (${KOdata.evidence.length})`,
             type: "evidence"
         });
         edges.push({ from: projectNodeId, to: evidenceNodeId });
@@ -582,7 +594,7 @@ function KOrefreshUI() {
     if (recentEl) {
         if (KOdata.knowledge.length > 0) {
             recentEl.innerHTML = KOdata.knowledge.slice(0, 5).map(k => `
-                <p><span class="ko-pill">${k.kind}</span> ${KOescapeHtml(k.text)}</p>
+                <p><span class="ko-pill">${KOkindLabel(k.kind)}</span> ${KOescapeHtml(k.text)}</p>
             `).join("");
         } else {
             recentEl.innerHTML = '<div class="ko-muted ko-small">Пока нет записей. Используй быстрый захват или открой паспорт проекта.</div>';
@@ -678,6 +690,81 @@ function KOdownloadFile(filename, content, mimeType = "text/markdown") {
     a.download = filename;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Validate imported Knowledge OS data before any state change.
+// Returns { valid, errors, counts }. Unknown fields on items are preserved
+// because whole item objects are retained, never rebuilt field-by-field.
+function KOvalidateImportData(imported) {
+    const errors = [];
+    if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
+        return { valid: false, errors: ["Корень JSON должен быть объектом"], counts: null };
+    }
+    if (!imported.project || typeof imported.project !== 'object' || Array.isArray(imported.project)) {
+        errors.push("Отсутствует объект project");
+    }
+    if (!imported.meta || typeof imported.meta !== 'object' || Array.isArray(imported.meta)) {
+        errors.push("Отсутствует объект meta");
+    }
+    for (const key of ["modules", "knowledge", "evidence"]) {
+        if (!Array.isArray(imported[key])) errors.push(`Поле ${key} должно быть массивом`);
+    }
+    if (errors.length) return { valid: false, errors, counts: null };
+
+    const projectFields = ['name', 'version', 'type', 'status', 'mission', 'principles', 'currentState', 'architecture', 'techStack', 'nextSteps'];
+    for (const field of projectFields) {
+        if (imported.project[field] !== undefined && typeof imported.project[field] !== 'string') {
+            errors.push(`Поле project.${field} должно быть текстом`);
+        }
+    }
+    for (const field of ['schemaVersion', 'constructorVersion', 'createdAt', 'updatedAt']) {
+        if (imported.meta[field] !== undefined && typeof imported.meta[field] !== 'string') {
+            errors.push(`Поле meta.${field} должно быть строкой`);
+        }
+    }
+    if (imported.modules.some(item => typeof item !== 'string')) {
+        errors.push("Поле modules должно содержать только строковые идентификаторы");
+    }
+
+    const seenKnowledge = new Set();
+    imported.knowledge.forEach((item, i) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            errors.push(`knowledge[${i}] должен быть объектом`);
+            return;
+        }
+        for (const field of ['id', 'kind', 'text']) {
+            if (typeof item[field] !== 'string' || !item[field].trim()) errors.push(`knowledge[${i}].${field}: обязательная непустая строка`);
+        }
+        if (item.createdAt !== undefined && typeof item.createdAt !== 'string') errors.push(`knowledge[${i}].createdAt должно быть строкой`);
+        if (typeof item.id === 'string' && item.id.trim()) {
+            if (seenKnowledge.has(item.id)) errors.push(`knowledge[${i}].id: дубликат идентификатора`);
+            seenKnowledge.add(item.id);
+        }
+    });
+
+    const seenEvidence = new Set();
+    imported.evidence.forEach((item, i) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            errors.push(`evidence[${i}] должен быть объектом`);
+            return;
+        }
+        for (const field of ['id', 'claim']) {
+            if (typeof item[field] !== 'string' || !item[field].trim()) errors.push(`evidence[${i}].${field}: обязательная непустая строка`);
+        }
+        for (const field of ['type', 'source', 'result', 'createdAt']) {
+            if (item[field] !== undefined && typeof item[field] !== 'string') errors.push(`evidence[${i}].${field} должно быть строкой`);
+        }
+        if (typeof item.id === 'string' && item.id.trim()) {
+            if (seenEvidence.has(item.id)) errors.push(`evidence[${i}].id: дубликат идентификатора`);
+            seenEvidence.add(item.id);
+        }
+    });
+
+    return {
+        valid: errors.length === 0,
+        errors,
+        counts: { modules: imported.modules.length, knowledge: imported.knowledge.length, evidence: imported.evidence.length }
+    };
 }
 
 // Initialize Knowledge OS mode
@@ -777,6 +864,32 @@ function KOinitEventListeners() {
         });
     }
     
+    // Delegated action handlers for knowledge/evidence lists.
+    // Buttons carry data-ko-action/data-ko-id; no inline JS is generated.
+    const koKnowledgeList = document.getElementById("ko-knowledgeList");
+    if (koKnowledgeList) {
+        koKnowledgeList.addEventListener("click", (event) => {
+            const btn = event.target && event.target.closest ? event.target.closest("[data-ko-action]") : null;
+            if (!btn) return;
+            const action = btn.dataset.koAction;
+            const id = btn.dataset.koId;
+            if (action === "edit") KOstartEditKnowledge(id);
+            else if (action === "delete") KOdeleteKnowledge(id);
+        });
+    }
+    
+    const koEvidenceList = document.getElementById("ko-evidenceList");
+    if (koEvidenceList) {
+        koEvidenceList.addEventListener("click", (event) => {
+            const btn = event.target && event.target.closest ? event.target.closest("[data-ko-action]") : null;
+            if (!btn) return;
+            const action = btn.dataset.koAction;
+            const id = btn.dataset.koId;
+            if (action === "edit") KOstartEditEvidence(id);
+            else if (action === "delete") KOdeleteEvidence(id);
+        });
+    }
+    
     // Export buttons
     const shortBtn = document.getElementById("ko-shortBtn");
     const fullBtn = document.getElementById("ko-fullBtn");
@@ -854,51 +967,55 @@ function KOinitEventListeners() {
         fileInput.addEventListener("change", async () => {
             const file = fileInput.files[0];
             if (!file) return;
-            
+            fileInput.value = '';
+
+            let previous = null;
             try {
+                if (file.size > 10 * 1024 * 1024) {
+                    throw new Error("Файл превышает лимит 10 МиБ");
+                }
                 const text = await file.text();
-                const imported = JSON.parse(text);
-                
-                // Validate structure
-                if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
-                    throw new Error("Корень JSON должен быть объектом");
+                let imported;
+                try {
+                    imported = JSON.parse(text);
+                } catch (parseError) {
+                    throw new Error("Файл не является корректным JSON");
                 }
-                if (!imported.project || typeof imported.project !== 'object') {
-                    throw new Error("Отсутствует объект project");
+
+                // VALIDATE — reject malformed or structurally invalid input before any state change
+                const check = KOvalidateImportData(imported);
+                if (!check.valid) {
+                    throw new Error(check.errors.join("; "));
                 }
-                if (!imported.meta || typeof imported.meta !== 'object') {
-                    throw new Error("Отсутствует объект meta");
+
+                // PREVIEW — explicit user confirmation with counts before replacement
+                const counts = check.counts;
+                const proceed = confirm(
+                    `Импорт заменит текущие данные Knowledge OS.\n\n` +
+                    `Модулей: ${counts.modules}\n` +
+                    `Записей знаний: ${counts.knowledge}\n` +
+                    `Доказательств: ${counts.evidence}\n\n` +
+                    `Продолжить?`
+                );
+                if (!proceed) {
+                    alert("Импорт отменён. Текущие данные не изменены.");
+                    return;
                 }
-                if (!Array.isArray(imported.modules)) {
-                    throw new Error("Поле modules должно быть массивом");
-                }
-                if (!Array.isArray(imported.knowledge)) {
-                    throw new Error("Поле knowledge должно быть массивом");
-                }
-                if (!Array.isArray(imported.evidence)) {
-                    throw new Error("Поле evidence должно быть массивом");
-                }
-                
-                // Validate project fields
-                const projectFields = ['name', 'version', 'type', 'status', 'mission', 'principles', 'currentState', 'architecture', 'techStack', 'nextSteps'];
-                for (const field of projectFields) {
-                    if (imported.project[field] !== undefined && typeof imported.project[field] !== 'string') {
-                        throw new Error(`Поле project.${field} должно быть текстом`);
-                    }
-                }
-                
-                // Validate meta fields
-                if (imported.meta.schemaVersion !== undefined && typeof imported.meta.schemaVersion !== 'string') {
-                    throw new Error("Поле meta.schemaVersion должно быть строкой");
-                }
-                if (imported.meta.constructorVersion !== undefined && typeof imported.meta.constructorVersion !== 'string') {
-                    throw new Error("Поле meta.constructorVersion должно быть строкой");
-                }
-                
+
+                // BACKUP (in-memory) → APPLY → VERIFY
+                previous = KOdata;
                 KOdata = imported;
                 KOpersist();
+                const persisted = localStorage.getItem(KO_STORAGE_KEY);
+                if (persisted !== JSON.stringify(KOdata)) {
+                    throw new Error("Проверка сохранения не пройдена");
+                }
                 location.reload();
             } catch (e) {
+                if (previous !== null) {
+                    KOdata = previous;
+                    KOpersist();
+                }
                 alert("Импорт не выполнен: " + e.message);
             }
         });

@@ -118,19 +118,75 @@ test('v2 import validator accepts supported project envelopes and rejects foreig
   assert.throws(() => context.api.validateImportedProject({ data: { name: 42 } }), /должно быть текстом/);
 });
 
-test('v2 import normalization whitelists known module keys and bounds text fields', () => {
+test('v2 import normalization preserves unknown JSON fields and bounds known text fields', () => {
   const js = read('docs-app/constructor-v2.js');
   const start = js.indexOf('function normalizeProjectData(source) {');
   const end = js.indexOf('\nfunction saveDraft()', start);
   const context = { MODULE_LIBRARY: { modules: [{ id: 'M01' }, { id: 'M02' }] } };
   vm.runInNewContext(js.slice(start, end) + '\nglobalThis.normalize=normalizeProjectData;', context);
-  const normalized = context.normalize({ type: 'D', name: 'X'.repeat(400), typeSpecific: { module_M01: true, input_M01: 'safe', admin: true }, optional: { risks: 'yes' } });
+  const input = {
+    type: 'D',
+    name: 'X'.repeat(400),
+    typeSpecific: { module_M01: true, input_M01: 'safe', admin: { flags: ['opaque'] } },
+    optional: { risks: 'yes', customRule: { enabled: true } },
+    optionalText: { customSection: 'preserve me' },
+    vendorExtension: { revision: 7, values: ['a', 'b'] }
+  };
+  const normalized = context.normalize(input);
   assert.equal(normalized.name.length, 300);
   assert.equal(normalized.typeSpecific.module_M01, true);
   assert.equal(normalized.typeSpecific.input_M01, 'safe');
-  assert.equal(Object.hasOwn(normalized.typeSpecific, 'admin'), false);
+  assert.deepEqual(JSON.parse(JSON.stringify(normalized.typeSpecific.admin)), input.typeSpecific.admin);
   assert.equal(normalized.optional.risks, 'yes');
   assert.equal(normalized.optional.checklists, null);
+  const exported = JSON.parse(JSON.stringify({ app: 'Sarcophagus Constructor', schemaVersion: 2, data: normalized }));
+  const restored = context.normalize(exported.data);
+  assert.deepEqual(restored.vendorExtension, input.vendorExtension);
+  assert.deepEqual(restored.optional.customRule, input.optional.customRule);
+  assert.equal(restored.optionalText.customSection, input.optionalText.customSection);
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.typeSpecific.admin)), input.typeSpecific.admin);
+});
+
+test('v2 draft save and restore retain opaque imported fields', () => {
+  const js = read('docs-app/constructor-v2.js');
+  const start = js.indexOf('function normalizeProjectData(source) {');
+  const end = js.indexOf('\nfunction renderStage(stage)', start);
+  assert.ok(start >= 0 && end > start);
+  const storage = new Map();
+  const context = {
+    DRAFT_KEY: 'sarcophagus_draft_v2',
+    MODULE_LIBRARY: { modules: [{ id: 'M01' }] },
+    state: {
+      currentStage: 3,
+      data: {
+        type: 'A',
+        name: 'Keep unknown data',
+        typeSpecific: { module_M01: true, input_M99: { futureShape: [1, 'two'] } },
+        optional: { risks: 'yes', futureFlag: { enabled: true } },
+        extensions: { knowledgeCore: { records: [{ id: 'future-record', extra: 9 }] } }
+      }
+    },
+    localStorage: {
+      setItem: (key, value) => storage.set(key, value),
+      getItem: key => storage.get(key) ?? null
+    },
+    document: { getElementById: () => ({ textContent: '' }) },
+    confirm: () => true,
+    console
+  };
+  vm.runInNewContext(
+    js.slice(start, end) + '\nglobalThis.api={saveDraft,loadDraft};',
+    context
+  );
+  context.api.saveDraft();
+  context.state.data = {};
+  assert.equal(context.api.loadDraft(), true);
+  const restored = JSON.parse(JSON.stringify(context.state.data));
+  assert.deepEqual(restored.typeSpecific.input_M99, { futureShape: [1, 'two'] });
+  assert.deepEqual(restored.optional.futureFlag, { enabled: true });
+  assert.deepEqual(restored.extensions.knowledgeCore.records, [{ id: 'future-record', extra: 9 }]);
+  const exported = JSON.parse(JSON.stringify({ app: 'Sarcophagus Constructor', schemaVersion: 2, data: restored }));
+  assert.deepEqual(exported.data.extensions, restored.extensions);
 });
 
 test('v2 FULL generation includes selected modules and enabled optional sections without leaking disabled modules', () => {

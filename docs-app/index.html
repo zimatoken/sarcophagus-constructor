@@ -8,20 +8,27 @@
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="knowledge-os.css">
+    <link rel="stylesheet" href="spatial/spatial.css">
+    <script type="importmap">
+    { "imports": { "three": "./spatial/vendor/three.module.js" } }
+    </script>
 </head>
-<body>
+<body class="landing-active">
     <div class="app-shell">
         <aside class="app-sidebar" aria-label="Основная навигация">
-            <a class="sidebar-brand" href="#wizard" aria-label="Саркофаг Конструктор — начало">
+            <a class="sidebar-brand" href="index.html" aria-label="Саркофаг Конструктор — начало">
                 <img src="assets/sarcophagus-logo.webp" alt="" width="42" height="42">
                 <span><strong>SARCOPHAGUS</strong><small>CONSTRUCTOR</small></span>
             </a>
             <nav class="sidebar-nav">
-                <a class="sidebar-link" href="universal-constructor.html">
-                    <span class="sidebar-icon" aria-hidden="true">◎</span>
-                    <span>Universal Constructor</span>
-                </a>
-                <button class="sidebar-link active" type="button" data-shell-click="modeNormal" aria-pressed="true">
+                <button class="sidebar-link active" type="button" id="modeLanding" aria-pressed="true">
+                    <span class="sidebar-icon" aria-hidden="true">⌂</span>
+                    <span>Начало</span>
+                </button>
+            </nav>
+            <div class="sidebar-section-label">Другие инструменты</div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-link" type="button" data-shell-click="modeNormal" aria-pressed="false">
                     <span class="sidebar-icon" aria-hidden="true">◈</span>
                     <span>Конструктор</span>
                 </button>
@@ -34,26 +41,16 @@
                     <span>Импорт и экспорт</span>
                 </a>
             </nav>
-            <div class="sidebar-section-label">В РАЗРАБОТКЕ</div>
-            <div class="sidebar-link deferred-link" aria-disabled="true">
-                <span class="sidebar-icon" aria-hidden="true">◇</span>
-                <span>База знаний</span>
-                <small>позже</small>
-            </div>
-            <div class="sidebar-link deferred-link" aria-disabled="true">
-                <span class="sidebar-icon" aria-hidden="true">⌁</span>
-                <span>Доказательства</span>
-                <small>позже</small>
-            </div>
             <button id="modeKnowledgeOS" class="sidebar-link" type="button" data-shell-click="modeKnowledgeOS" aria-pressed="false">
                 <span class="sidebar-icon" aria-hidden="true">✦</span>
                 <span>Knowledge OS</span>
             </button>
-            <div class="sidebar-link deferred-link" aria-disabled="true">
-                <span class="sidebar-icon" aria-hidden="true">◷</span>
-                <span>История</span>
-                <small>позже</small>
-            </div>
+            <div class="sidebar-section-label">BETA</div>
+            <a class="sidebar-link" href="universal-constructor.html">
+                <span class="sidebar-icon" aria-hidden="true">◎</span>
+                <span>Universal Constructor</span>
+                <small>beta</small>
+            </a>
             <div class="sidebar-local">
                 <span class="local-dot" aria-hidden="true"></span>
                 <span>Локальное хранение</span>
@@ -72,6 +69,7 @@
             
             <div class="header-controls" id="importExport">
                 <span id="saveStatus" class="save-status">Черновик хранится локально на этом устройстве</span>
+                <input id="spatialSearch" type="search" placeholder="Поиск по графу: M06, дверь, подсказка…" aria-label="Поиск по пространственному графу Саркофага" autocomplete="off">
                 <div class="header-buttons">
                     <button id="btnHelp" class="btn btn-secondary" onclick="showHelpModal()">❓ Помощь</button>
                     <button id="btnExportJSON" class="btn btn-secondary">Экспорт JSON</button>
@@ -80,6 +78,38 @@
                 </div>
             </div>
         </header>
+
+        <!-- P0.1: Human-first landing (default view) -->
+        <section id="landingMode" class="landing-mode" aria-labelledby="landing-title">
+            <div class="landing-hero">
+                <h1 id="landing-title" class="landing-title">Что ты хочешь создать?</h1>
+                <p class="landing-lead">Саркофаг — это твой проект, сохранённый так, чтобы через месяц (или для другого человека) его можно было понять без тебя: идеи, решения, источники и связи между ними — в одном месте.</p>
+            </div>
+            <div class="landing-cards">
+                <a class="landing-card" href="universal-constructor.html">
+                    <span class="landing-card-icon" aria-hidden="true">＋</span>
+                    <strong>Новый проект</strong>
+                    <span class="landing-card-text">Начни с чистого листа: название, цель и первые записи.</span>
+                </a>
+                <a class="landing-card" href="universal-constructor.html">
+                    <span class="landing-card-icon" aria-hidden="true">◈</span>
+                    <strong>Собрать и систематизировать материалы</strong>
+                    <span class="landing-card-text">Добавляй знания, источники и связи в рабочее пространство.</span>
+                </a>
+                <a class="landing-card" href="universal-constructor.html">
+                    <span class="landing-card-icon" aria-hidden="true">↻</span>
+                    <strong>Продолжить существующий проект</strong>
+                    <span class="landing-card-text">Открой список проектов, сохранённых в этом браузере.</span>
+                </a>
+                <div class="landing-card landing-card--soon" aria-disabled="true">
+                    <span class="landing-card-icon" aria-hidden="true">◎</span>
+                    <strong>Посмотреть готовый пример</strong>
+                    <span class="landing-card-text">Пример проекта появится здесь совсем скоро — мы его готовим.</span>
+                    <span class="landing-card-badge">Скоро</span>
+                </div>
+            </div>
+            <p class="landing-storage">Твои данные хранятся в этом браузере. Экспортируй проект, чтобы сохранить его отдельным файлом и перенести на другое устройство.</p>
+        </section>
 
         <div class="mode-switcher">
             <button id="modeNormal" class="mode-btn active" aria-pressed="true">🚀 Быстрый старт</button>
@@ -90,6 +120,9 @@
             <div class="progress" id="progress"></div>
         </div>
         <p class="stage-indicator" id="stageIndicator">Шаг 1 из 5: Выберите тип проекта</p>
+
+        <!-- V5.2: 3D-сцена Саркофага (Construction Mode, двери-интерактивны) -->
+        <div id="sceneConstruction" class="sarcophagus-scene-host" aria-label="Сцена Саркофага — двери ветвей конструктора"></div>
 
         <!-- РЕЖИМ ДИАГНОСТА -->
         <section id="diagnostMode" style="display:none;">
@@ -108,9 +141,32 @@
         </section>
 
         <!-- ОБЫЧНЫЙ РЕЖИМ -->
+        <div class="wizard-split">
         <main id="wizard">
             <!-- Контент этапов рендерится динамически -->
         </main>
+
+        <!-- READINESS PANEL: заполненность саркофага (информационная, V1) -->
+        <aside id="readinessPanel" class="readiness-panel" hidden aria-label="Готовность саркофага">
+            <div class="readiness-header">
+                <div class="readiness-title">Готовность саркофага</div>
+                <button id="readinessToggle" class="readiness-toggle" type="button" aria-expanded="true" aria-controls="readinessBody">−</button>
+            </div>
+            <div class="readiness-summary">
+                <span id="readinessPercent" class="readiness-percent">0%</span>
+                <span id="readinessCounts" class="readiness-counts"></span>
+            </div>
+            <div class="readiness-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="readinessBar">
+                <div class="readiness-bar-fill" id="readinessBarFill"></div>
+            </div>
+            <div id="readinessBody" class="readiness-body">
+                <div id="readinessBlockers"></div>
+                <div id="readinessRequired"></div>
+                <div id="readinessOptional"></div>
+                <div id="readinessRemarks"></div>
+            </div>
+        </aside>
+        </div>
 
         <footer class="controls">
             <button id="btnBack" class="btn btn-secondary" disabled>← Назад</button>
@@ -127,7 +183,7 @@
                 <div class="export-grid">
                     <div class="export-card">
                         <div class="export-icon">📦</div>
-                        <h3>SHORT CAPSULE <span class="tooltip-icon" data-tooltip="Краткая сводка проекта для быстрого ознакомления. Содержит только ключевую информацию.">❓</span></h3>
+                        <h3>Краткая капсула <span class="tooltip-icon" data-tooltip="Краткая сводка проекта для быстрого ознакомления. Содержит только ключевую информацию. SHORT CAPSULE.md">❓</span></h3>
                         <p>Краткая сводка проекта для быстрого ознакомления</p>
                         <div class="export-actions">
                             <button id="btnCopyShort" class="btn btn-secondary btn-small">📋 Копировать</button>
@@ -137,7 +193,7 @@
                     
                     <div class="export-card">
                         <div class="export-icon">📜</div>
-                        <h3>FULL SARCOPHAGUS <span class="tooltip-icon" data-tooltip="Полная документация проекта со всеми деталями, модулями и контекстом.">❓</span></h3>
+                        <h3>Полный саркофаг <span class="tooltip-icon" data-tooltip="Полная документация проекта со всеми деталями, модулями и контекстом. FULL SARCOPHAGUS.md">❓</span></h3>
                         <p>Полная документация проекта со всеми деталями</p>
                         <div class="export-actions">
                             <button id="btnCopyFull" class="btn btn-secondary btn-small">📋 Копировать</button>
@@ -147,7 +203,7 @@
                     
                     <div class="export-card">
                         <div class="export-icon">📄</div>
-                        <h3>JSON PROJECT <span class="tooltip-icon" data-tooltip="Структурированный JSON для импорта в другие инструменты или резервной копии.">❓</span></h3>
+                        <h3>JSON-проект <span class="tooltip-icon" data-tooltip="Структурированный JSON для импорта в другие инструменты или резервной копии. KNOWLEDGE CORE.json">❓</span></h3>
                         <p>Структурированный JSON для импорта в другие инструменты</p>
                         <div class="export-actions">
                             <button id="btnExportJSONResult" class="btn btn-secondary btn-small">💾 Скачать JSON</button>
@@ -155,7 +211,17 @@
                     </div>
                 </div>
             </div>
-            
+
+            <!-- V5.2: read-only 3D-сцена Саркофага (Result Mode) -->
+            <div id="sceneResult" class="sarcophagus-scene-host scene-result-host"></div>
+
+            <!-- V5.1: read-only spatial structure map (derived from state.data at render time) -->
+            <div class="spatial-map-panel" id="spatialMapPanel">
+                <h3 class="spatial-map-title">Пространственная структура</h3>
+                <p class="spatial-map-hint">Карта разделов саркофага. Только для обзора — редактирование доступно в шагах мастера.</p>
+                <div id="spatialMap" class="spatial-map"></div>
+            </div>
+
             <button id="btnRestart" class="btn btn-secondary" style="margin-top:24px;">🔄 Новый саркофаг</button>
         </section>
 
@@ -166,7 +232,7 @@
                     <div class="ko-brand">
                         <div class="ko-mark">✦</div>
                         <h1>Knowledge OS</h1>
-                        <small>SARCOPHAGUS v3.0</small>
+                        <small>База знаний · SARCOPHAGUS v3.0</small>
                     </div>
                     <nav class="ko-nav">
                         <button class="ko-nav-btn ko-active" data-ko-page="home">⌂ Обзор</button>
@@ -180,13 +246,13 @@
                     </nav>
                     <div class="ko-local">
                         <span class="ko-dot"></span>
-                        <b>Local-first</b>
+                        <b>Локальный режим</b>
                     </div>
                 </aside>
                 <main class="ko-main">
                     <div class="ko-top">
                         <div>
-                            <div class="ko-eyebrow">YOUR KNOWLEDGE. ORGANIZED. CONNECTED. YOURS.</div>
+                            <div class="ko-eyebrow">ВАШИ ЗНАНИЯ. УПОРЯДОЧЕНЫ. СВЯЗАНЫ. ПРИНАДЛЕЖАТ ВАМ.</div>
                             <div class="ko-headline">Сохраняем смысл.<br><span>Передаём интеллект.</span></div>
                             <div class="ko-sub">Универсальный конструктор проверяемых паспортов проектов и автономных саркофагов знаний.</div>
                         </div>
@@ -287,7 +353,7 @@
                                         <option value="B">B · Бизнес / организация</option>
                                         <option value="C">C · Исследование / знания</option>
                                         <option value="D">D · Личный / смешанный проект</option>
-                                        <option value="UNIVERSAL">Universal · Смешанный профиль</option>
+                                        <option value="UNIVERSAL">Универсальный · смешанный профиль</option>
                                     </select>
                                 </div>
                                 <div>
@@ -332,15 +398,15 @@
                             <p class="ko-muted ko-small">Все знания с эпистемическим статусом. Факт отдельно от плана.</p>
                             <label class="ko-label">Тип знания</label>
                             <select id="ko-newKind" class="ko-select">
-                                <option value="FACT">FACT — Факт</option>
-                                <option value="ASSUMPTION">ASSUMPTION — Гипотеза</option>
-                                <option value="PLAN">PLAN — План</option>
-                                <option value="UNKNOWN">UNKNOWN — Неизвестное</option>
-                                <option value="DECISION">DECISION — Решение</option>
-                                <option value="REQUIREMENT">REQUIREMENT — Требование</option>
-                                <option value="CONSTRAINT">CONSTRAINT — Ограничение</option>
-                                <option value="RISK">RISK — Риск</option>
-                                <option value="QUESTION">QUESTION — Вопрос</option>
+                                <option value="FACT">Факт</option>
+                                <option value="ASSUMPTION">Предположение</option>
+                                <option value="PLAN">План</option>
+                                <option value="UNKNOWN">Неизвестное</option>
+                                <option value="DECISION">Решение</option>
+                                <option value="REQUIREMENT">Требование</option>
+                                <option value="CONSTRAINT">Ограничение</option>
+                                <option value="RISK">Риск</option>
+                                <option value="QUESTION">Вопрос</option>
                             </select>
                             <label class="ko-label">Содержание знания</label>
                             <textarea id="ko-newKnowledge" class="ko-textarea" placeholder="Опиши факт, гипотезу, план или решение..."></textarea>
@@ -417,11 +483,11 @@
                                 </div>
                             </div>
                             <div class="ko-card ko-span6">
-                                <h2>SHORT CAPSULE</h2>
+                                <h2>Краткая капсула</h2>
                                 <div id="ko-shortPreview" class="ko-output">Заполни паспорт, чтобы сформировать краткую капсулу.</div>
                             </div>
                             <div class="ko-card ko-span6">
-                                <h2>FULL SARCOPHAGUS</h2>
+                                <h2>Полный саркофаг</h2>
                                 <div id="ko-fullPreview" class="ko-output">Полный документ появится здесь.</div>
                             </div>
                             <div class="ko-card ko-span12">
@@ -434,14 +500,14 @@
                     <div id="ko-page-settings" class="ko-page ko-hidden">
                         <div class="ko-card">
                             <h2>07 · Настройки и безопасность</h2>
-                            <p class="ko-muted">Режим: Local-first. Данные хранятся в localStorage текущего браузера.</p>
+                            <p class="ko-muted">Режим: локальный. Данные хранятся в localStorage текущего браузера.</p>
                             <p class="ko-muted">JSON экспорт — резервная копия. ZIP комплект — переносимый набор файлов.</p>
                             <button class="ko-btn ko-secondary" id="ko-resetBtn">Очистить локальный проект</button>
                             <p class="ko-footer">Не включай пароли, API-ключи, токены, приватные ключи и иные секреты.</p>
                         </div>
                     </div>
 
-                    <div class="ko-footer">SARCOPHAGUS CONSTRUCTOR v3.0 · OBSIDIAN / ANTIQUE GOLD · OFFLINE-FIRST FOUNDATION</div>
+                    <div class="ko-footer">SARCOPHAGUS CONSTRUCTOR v3.0 · OBSIDIAN / ANTIQUE GOLD · РАБОТА БЕЗ ИНТЕРНЕТА</div>
                 </main>
             </div>
         </section>
@@ -449,8 +515,8 @@
         <!-- FOOTER -->
         <footer class="app-footer">
             <div class="footer-content">
-                <span class="footer-text">SARCOPHAGUS CONSTRUCTOR v2.4.0 · Local-first · Offline-first</span>
-                <span class="footer-text">Support destinations pending verification</span>
+                <span class="footer-text">SARCOPHAGUS CONSTRUCTOR v2.4.0 · Локально · без интернета</span>
+                <span class="footer-text">Контактные данные поддержки уточняются</span>
             </div>
         </footer>
     </div>
@@ -460,6 +526,9 @@
     <!-- Подключаем библиотеку модулей перед логикой конструктора -->
     <script src="vendor/jszip-3.10.1/jszip.min.js" onload="window.JSZipLoadFailed = false;" onerror="window.JSZipLoadFailed = true; console.error('Local JSZip 3.10.1 bundle failed to load');"></script>
     <script src="library-v2.js"></script>
+    <script src="hints.js"></script>
+    <script src="scene3d.js"></script>
+    <script src="readiness.js"></script>
     <script src="constructor-v2.js"></script>
     <script src="knowledge-os.js"></script>
     <script>
@@ -470,14 +539,16 @@
                     const target = document.getElementById(item.dataset.shellClick);
                     if (target && target !== item) target.click();
                 }
+                // Application-mode buttons sync their own state via setActiveMode().
+                // Only section anchors (e.g. #importExport) manage active/aria-current here.
+                if (item.tagName !== 'A') return;
                 shellNavItems.forEach(navItem => {
                     navItem.classList.remove('active');
                     navItem.removeAttribute('aria-current');
                     if (navItem.tagName === 'BUTTON') navItem.setAttribute('aria-pressed', 'false');
                 });
                 item.classList.add('active');
-                if (item.tagName === 'BUTTON') item.setAttribute('aria-pressed', 'true');
-                else item.setAttribute('aria-current', 'page');
+                item.setAttribute('aria-current', 'page');
             });
         });
     </script>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SARCOPHAGUS · V6.1 Spatial Shell — Knowledge OS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<!-- Canonical data contracts (read-only). Classic scripts expose globals. -->
+<script src="../hints.js"></script>
+<script src="../library-v2.js"></script>
+<script>
+// Bridge lexical globals → window for the ES-module adapter (read-only).
+window.__CANON = {
+  DOOR_REGISTRY: (typeof DOOR_REGISTRY !== 'undefined') ? DOOR_REGISTRY : [],
+  HINTS: (typeof HINTS !== 'undefined') ? HINTS : [],
+  HINT_BY_FIELD: (typeof HINT_BY_FIELD !== 'undefined') ? HINT_BY_FIELD : {},
+  MODULE_LIBRARY: (typeof MODULE_LIBRARY !== 'undefined') ? MODULE_LIBRARY : null
+};
+</script>
+</head>
+<body>
+<div class="bg-parallax" aria-hidden="true"></div>
+
+<header class="shell-header">
+  <div class="shell-brand">
+    <span class="shell-glyph">◈</span>
+    <div>
+      <h1>SARCOPHAGUS · V6.1 SPATIAL SHELL</h1>
+      <p class="shell-sub">Knowledge OS · реальные данные DOOR_REGISTRY + MODULE_LIBRARY · read-only</p>
+    </div>
+  </div>
+  <div class="shell-search">
+    <input id="search-input" type="search" placeholder="Поиск: M06, дверь, поле, подсказка…" autocomplete="off" aria-label="Поиск по графу знаний">
+    <div id="search-results" class="search-results hidden" role="listbox"></div>
+  </div>
+  <div class="shell-actions">
+    <span id="shell-stats" class="shell-stats"></span>
+    <button id="btn-show-all" class="ghost-btn" type="button">Показать все</button>
+    <button id="btn-doors-only" class="ghost-btn" type="button">Только двери</button>
+    <button id="btn-reset" class="ghost-btn" type="button">Сбросить вид</button>
+    <button id="btn-mode" class="ghost-btn" type="button">2D</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="gl-host" aria-label="3D граф знаний"></div>
+  <div id="gl-fallback" class="hidden">
+    <div id="fallback-svg"></div>
+  </div>
+
+  <!-- Sidebar: view controls -->
+  <aside class="spatial-panel panel-sidebar" id="panel-sidebar">
+    <div class="panel-head" data-drag>
+      <span class="panel-title">НАВИГАЦИЯ</span>
+      <span class="panel-dots">● ● ●</span>
+    </div>
+    <nav id="nav-list" class="nav-list">
+      <button class="nav-item active" data-nav="all" type="button">◎ Полный граф</button>
+      <button class="nav-item" data-nav="door" type="button">▣ Двери</button>
+      <button class="nav-item" data-nav="module" type="button">● Модули</button>
+      <button class="nav-item" data-nav="required" type="button">★ Обязательные</button>
+      <button class="nav-item" data-nav="conditional" type="button">◈ Условные</button>
+      <button class="nav-item" data-nav="optional" type="button">○ Опциональные</button>
+    </nav>
+    <div class="panel-hint">Клик по двери раскрывает её модули. Двойной клик — фокус камеры.</div>
+  </aside>
+
+  <!-- Daily note (in-memory, read-only contract) -->
+  <section class="spatial-panel panel-daily" id="panel-daily">
+    <div class="panel-head" data-drag>
+      <span class="panel-title">DAILY NOTE</span>
+      <span class="panel-dots">● ● ●</span>
+    </div>
+    <div id="daily-date" class="daily-date"></div>
+    <textarea id="daily-text" rows="4" placeholder="Черновик дня… (не сохраняется — read-only POC)"></textarea>
+  </section>
+
+  <!-- AI assistant (local canned over real data) -->
+  <section class="spatial-panel panel-ai" id="panel-ai">
+    <div class="panel-head" data-drag>
+      <span class="panel-title">AI ASSISTANT · ДЕМО</span>
+      <span class="panel-dots">● ● ●</span>
+    </div>
+    <div id="ai-log" class="ai-log" aria-live="polite">
+      <div class="ai-msg ai-msg-bot">Привет! Я локальный демо-ассистент V6.1 — отвечаю только по каноническим данным (двери, модули, подсказки). Сети и AI нет.</div>
+    </div>
+    <form id="ai-form" class="ai-form">
+      <input id="ai-input" type="text" placeholder="Спроси про модули, двери, риски…" autocomplete="off">
+      <button type="submit">→</button>
+    </form>
+  </section>
+
+  <!-- Project types (real MODULE_LIBRARY.project_types) -->
+  <section class="spatial-panel panel-projects" id="panel-projects">
+    <div class="panel-head" data-drag>
+      <span class="panel-title">ТИПЫ ПРОЕКТОВ</span>
+      <span class="panel-dots">● ● ●</span>
+    </div>
+    <div id="projects-list" class="projects-list"></div>
+  </section>
+
+  <!-- Quick capture (in-memory) -->
+  <section class="spatial-panel panel-capture" id="panel-capture">
+    <div class="panel-head" data-drag>
+      <span class="panel-title">QUICK CAPTURE</span>
+      <span class="panel-dots">● ● ●</span>
+    </div>
+    <form id="capture-form" class="capture-form">
+      <input id="capture-input" type="text" placeholder="Быстрая мысль…" autocomplete="off">
+      <button type="submit">＋</button>
+    </form>
+    <ul id="capture-list" class="capture-list"></ul>
+  </section>
+
+  <!-- Node details popover -->
+  <aside class="spatial-panel panel-details hidden" id="details" role="dialog" aria-label="Детали узла">
+    <div class="panel-head">
+      <span class="panel-title" id="det-title">Узел</span>
+      <button id="btn-close-details" class="ghost-btn" type="button">✕</button>
+    </div>
+    <div id="det-body" class="det-body"></div>
+  </aside>
+</main>
+
+<footer class="shell-footer">
+  <span>V6.1 Spatial Shell — read-only проекция канонических данных · Three.js r160 (vendored) · без сети, без AI, без записи в канон</span>
+</footer>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

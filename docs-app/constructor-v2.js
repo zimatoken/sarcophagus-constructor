@@ -2,6 +2,34 @@ const DRAFT_KEY = 'sarcophagus_draft_v2';
 const ONBOARDING_KEY = 'sarcophagus_onboarding_seen';
 const ICON_ASSET_VERSION = 'obsidian-gold-20261129';
 let currentMode = 'normal'; // 'normal' или 'diagnost'
+let wizardOnboardingShown = false; // P0.1: show wizard onboarding once per session on first wizard entry
+
+// Single authority for application-mode indicators (sidebar + in-page controls).
+// Synchronizes only active-state attributes; never changes panel visibility or business logic.
+const MODE_CONTROLS = {
+    landing: ['#modeLanding'],
+    normal: ['.sidebar-link[data-shell-click="modeNormal"]', '#modeNormal'],
+    diagnost: ['.sidebar-link[data-shell-click="modeDiagnost"]', '#modeDiagnost'],
+    'knowledge-os': ['#modeKnowledgeOS']
+};
+
+function setActiveMode(mode) {
+    const selectors = MODE_CONTROLS[mode];
+    if (!selectors) return;
+    currentMode = mode;
+    document.body.classList.toggle('landing-active', mode === 'landing');
+    document.querySelectorAll('.sidebar-link, .mode-btn').forEach(el => {
+        const isActive = selectors.some(sel => el.matches(sel));
+        el.classList.toggle('active', isActive);
+        if (el.tagName === 'BUTTON') {
+            el.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        } else {
+            el.removeAttribute('aria-current');
+        }
+    });
+    if (typeof updateReadinessPanel === 'function') updateReadinessPanel();
+    if (typeof syncSceneVisibility === 'function') syncSceneVisibility();
+}
 
 // ============================================
 // SMART PRESETS (Knowledge Snippets)
@@ -9,83 +37,83 @@ let currentMode = 'normal'; // 'normal' или 'diagnost'
 const SMART_PRESETS = {
     philosophy: [
         {
-            title: 'Strict Data Security',
+            title: 'Строгая безопасность данных',
             description: 'Приоритет безопасности данных и конфиденциальности',
             content: 'Безопасность данных — приоритет №1.\nВсе пользовательские данные шифруются.\nНикаких внешних зависимостей без аудита.\nПриватность пользователя неприкосновенна.'
         },
         {
-            title: 'Speed of Delivery (MVP)',
+            title: 'Скорость поставки (MVP)',
             description: 'Быстрая разработка минимально жизнеспособного продукта',
             content: 'Скорость разработки — ключевой фактор.\nMVP сначала, улучшения потом.\nКаждая фича должна приносить ценность.\nИтеративный подход к разработке.'
         },
         {
-            title: 'AI-First Approach',
+            title: 'Подход «AI-first»',
             description: 'Проектирование с учётом интеграции с AI',
             content: 'AI — первый класс гражданин.\nКонтекст должен быть структурирован для AI.\nДокументация — это интерфейс для AI.\nАвтоматизация через AI где возможно.'
         },
         {
-            title: 'User-Centric Design',
+            title: 'Ориентация на пользователя',
             description: 'Фокус на пользовательском опыте и доступности',
             content: 'Пользователь — в центре всего.\nПростота использования важнее функциональности.\nДоступность для всех пользователей.\nОбратная связь пользователя — закон.'
         }
     ],
     architecture: [
         {
-            title: 'Client-Server (React + Node.js)',
+            title: 'Клиент-сервер (React + Node.js)',
             description: 'Классическая веб-архитектура с разделением клиент/сервер',
             content: 'Frontend: React + TypeScript\nBackend: Node.js + Express\nDatabase: PostgreSQL\nAPI: RESTful endpoints\nAuth: JWT tokens'
         },
         {
-            title: 'Static Site / Local-First',
+            title: 'Статический сайт / локальный режим',
             description: 'Статический сайт с локальным хранением данных',
             content: 'Frontend: Vanilla JS / Static HTML\nStorage: localStorage / IndexedDB\nNo backend required\nOffline-first design\nExport/Import JSON'
         },
         {
-            title: 'Microservices Architecture',
+            title: 'Микросервисная архитектура',
             description: 'Модульная архитектура с независимыми сервисами',
             content: 'Services: Independent microservices\nCommunication: REST/gRPC\nDatabase: Per-service databases\nDeployment: Docker containers\nMonitoring: Centralized logging'
         },
         {
-            title: 'Serverless Architecture',
+            title: 'Serverless-архитектура',
             description: 'Облачная архитектура без управления серверами',
             content: 'Frontend: Static hosting (Vercel/Netlify)\nBackend: Serverless functions (AWS Lambda)\nDatabase: Managed DB (DynamoDB)\nStorage: S3 buckets\nCDN: CloudFront'
         }
     ],
     rules: [
         {
-            title: 'No External Dependencies',
+            title: 'Без внешних зависимостей',
             description: 'Минимизация внешних зависимостей для безопасности',
             content: 'Запрещены внешние npm-пакеты без аудита.\nТолько vanilla JS и стандартные API.\nНикаких CDN без проверки целостности.\nВсе зависимости должны быть локальными.'
         },
         {
-            title: 'Write Tests First (TDD)',
+            title: 'Сначала тесты (TDD)',
             description: 'Разработка через тестирование — тесты перед кодом',
             content: 'Сначала пишем тесты, потом код.\nКаждая функция должна иметь unit-тест.\nПокрытие кода не менее 80%.\nCI/CD должен запускать все тесты.'
         },
         {
-            title: 'User Data is Read-Only',
+            title: 'Данные пользователя только для чтения',
             description: 'Пользовательские данные нельзя изменять без явного согласия',
             content: 'Пользовательские данные — read-only по умолчанию.\nЛюбые изменения требуют явного подтверждения.\nЭкспорт данных всегда доступен.\nУдаление данных — только по запросу пользователя.'
         },
         {
-            title: 'Code Review Required',
+            title: 'Обязательное код-ревью',
             description: 'Обязательное код-ревью перед merge',
             content: 'Никаких прямых push в main.\nКаждый PR требует минимум 1 approval.\nАвтоматические проверки должны проходить.\nДокументация обновляется вместе с кодом.'
         }
     ],
     criticalNotes: [
         {
-            title: 'Security First',
+            title: 'Безопасность прежде всего',
             description: 'Критически важные замечания по безопасности',
             content: '⚠️ КРИТИЧНО: Не хранить секреты в коде.\n⚠️ КРИТИЧНО: Валидировать все пользовательские входы.\n⚠️ КРИТИЧНО: Использовать HTTPS везде.\n⚠️ КРИТИЧНО: Регулярно обновлять зависимости.'
         },
         {
-            title: 'Performance Requirements',
+            title: 'Требования к производительности',
             description: 'Требования к производительности',
             content: '⚠️ ВАЖНО: Время загрузки < 3 секунд.\n⚠️ ВАЖНО: Оптимизировать изображения.\n⚠️ ВАЖНО: Lazy loading для тяжёлых ресурсов.\n⚠️ ВАЖНО: Минимизировать размер бандла.'
         },
         {
-            title: 'Compliance Notes',
+            title: 'Замечания по соответствию',
             description: 'Замечания по соответствию требованиям',
             content: '⚠️ GDPR: Пользователь может удалить свои данные.\n⚠️ Accessibility: WCAG 2.1 Level AA.\n⚠️ Privacy: Никакой отслежки без согласия.\n⚠️ Terms: Чёткие условия использования.'
         }
@@ -273,9 +301,16 @@ function showFieldExample(fieldId, anchorEl) {
     // Позиционируем рядом с кнопкой
     const rect = anchorEl.getBoundingClientRect();
     popover.style.top = `${rect.bottom + window.scrollY + 8}px`;
-    popover.style.left = `${rect.left + window.scrollX}px`;
-    
     document.body.appendChild(popover);
+
+    // MUX-01: keep popover fully inside the visible viewport horizontally
+    const margin = 12;
+    const popWidth = popover.offsetWidth;
+    const docLeft = window.scrollX;
+    const minLeft = docLeft + margin;
+    const maxLeft = docLeft + window.innerWidth - popWidth - margin;
+    const desiredLeft = rect.left + docLeft;
+    popover.style.left = `${Math.min(Math.max(desiredLeft, minLeft), Math.max(minLeft, maxLeft))}px`;
     
     // Закрываем по клику вне
     setTimeout(() => {
@@ -543,7 +578,7 @@ function renderGuide(key, module) {
     const optionsCell = meta.options && meta.options.length
         ? `<div class="guide-options"><b>📋 Готовые варианты</b><ul>${meta.options.map(o => `<li><b>${escapeHtml(o.label)}</b>${o.hint ? ` — ${escapeHtml(o.hint)}` : ''}</li>`).join('')}</ul>${meta.customAllowed ? '<p class="guide-custom-hint">Можно выбрать вариант или вписать свой ответ.</p>' : ''}</div>`
         : '';
-    return `<div class="field-guide" aria-label="Шпаргалка: ${escapeHtml(data.title)}"><div class="field-guide-title">📘 ШПАРГАЛКА · ${escapeHtml(data.title)}</div><div class="guide-grid"><div><b>✍️ Что сюда вводить</b><p>${escapeHtml(data.enter)}</p></div><div><b>🎯 Зачем это нужно</b><p>${escapeHtml(data.why)}</p></div><div><b>➡️ Что последует</b><p>${escapeHtml(data.next)}</p></div><div><b>🧭 Что сделать тебе</b><p>${escapeHtml(data.action)}</p></div><div class="guide-example"><b>🧪 Пример ориентира</b><p>${escapeHtml(example)}</p></div>${optionsCell}</div></div>`;
+    return `<div class="field-guide" aria-label="Шпаргалка: ${escapeHtml(data.title)}"><div class="field-guide-title">📘 ШПАРГАЛКА · ${escapeHtml(data.title)}${typeof renderDoorsHintBtn === 'function' ? renderDoorsHintBtn(key) : ''}</div><div class="guide-grid"><div><b>✍️ Что сюда вводить</b><p>${escapeHtml(data.enter)}</p></div><div><b>🎯 Зачем это нужно</b><p>${escapeHtml(data.why)}</p></div><div><b>➡️ Что последует</b><p>${escapeHtml(data.next)}</p></div><div><b>🧭 Что сделать тебе</b><p>${escapeHtml(data.action)}</p></div><div class="guide-example"><b>🧪 Пример ориентира</b><p>${escapeHtml(example)}</p></div>${optionsCell}</div></div>`;
 }
 
 function renderHelpBtn(helpId) {
@@ -646,11 +681,7 @@ function showHelp(helpId) {
 // РЕЖИМ ДИАГНОСТА
 // ============================================
 document.getElementById('modeNormal').addEventListener('click', () => {
-    currentMode = 'normal';
-    document.getElementById('modeNormal').classList.add('active');
-    document.getElementById('modeNormal').setAttribute('aria-pressed', 'true');
-    document.getElementById('modeDiagnost').classList.remove('active');
-    document.getElementById('modeDiagnost').setAttribute('aria-pressed', 'false');
+    setActiveMode('normal');
     // Hide Knowledge OS mode if visible
     document.getElementById('knowledgeOSMode').style.display = 'none';
     document.getElementById('diagnostMode').style.display = 'none';
@@ -658,14 +689,11 @@ document.getElementById('modeNormal').addEventListener('click', () => {
     document.querySelector('.controls').style.display = 'flex';
     // Restore header controls
     document.getElementById('importExport').style.display = 'block';
+    if (!wizardOnboardingShown) { wizardOnboardingShown = true; showOnboardingModal(); }
 });
 
 document.getElementById('modeDiagnost').addEventListener('click', () => {
-    currentMode = 'diagnost';
-    document.getElementById('modeDiagnost').classList.add('active');
-    document.getElementById('modeDiagnost').setAttribute('aria-pressed', 'true');
-    document.getElementById('modeNormal').classList.remove('active');
-    document.getElementById('modeNormal').setAttribute('aria-pressed', 'false');
+    setActiveMode('diagnost');
     // Hide Knowledge OS mode if visible
     document.getElementById('knowledgeOSMode').style.display = 'none';
     document.getElementById('diagnostMode').style.display = 'block';
@@ -677,17 +705,7 @@ document.getElementById('modeDiagnost').addEventListener('click', () => {
 
 // Knowledge OS mode handler
 document.getElementById('modeKnowledgeOS')?.addEventListener('click', () => {
-    currentMode = 'knowledge-os';
-    // Update sidebar states
-    document.querySelectorAll('.sidebar-link').forEach(btn => {
-        btn.classList.remove('active');
-        if (btn.tagName === 'BUTTON') btn.setAttribute('aria-pressed', 'false');
-    });
-    const koBtn = document.getElementById('modeKnowledgeOS');
-    if (koBtn) {
-        koBtn.classList.add('active');
-        koBtn.setAttribute('aria-pressed', 'true');
-    }
+    setActiveMode('knowledge-os');
     // Hide wizard modes
     document.getElementById('diagnostMode').style.display = 'none';
     document.getElementById('wizard').style.display = 'none';
@@ -701,6 +719,19 @@ document.getElementById('modeKnowledgeOS')?.addEventListener('click', () => {
     if (typeof KOinit === 'function') {
         KOinit();
     }
+});
+
+// P0.1: return to the human-first landing view
+document.getElementById('modeLanding')?.addEventListener('click', () => {
+    setActiveMode('landing');
+    ['wizard', 'diagnostMode', 'knowledgeOSMode', 'result'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+    const controls = document.querySelector('.controls');
+    if (controls) controls.style.display = 'none';
+    const importExport = document.getElementById('importExport');
+    if (importExport) importExport.style.display = 'none';
 });
 
 document.getElementById('btnDiagnostAnalyze').addEventListener('click', () => {
@@ -738,11 +769,7 @@ document.getElementById('btnApplyDiagnost').addEventListener('click', () => {
         });
     }
     // Переключаемся в обычный режим
-    currentMode = 'normal';
-    document.getElementById('modeNormal').classList.add('active');
-    document.getElementById('modeNormal').setAttribute('aria-pressed', 'true');
-    document.getElementById('modeDiagnost').classList.remove('active');
-    document.getElementById('modeDiagnost').setAttribute('aria-pressed', 'false');
+    setActiveMode('normal');
     document.getElementById('diagnostMode').style.display = 'none';
     document.getElementById('wizard').style.display = 'block';
     document.querySelector('.controls').style.display = 'flex';
@@ -750,6 +777,7 @@ document.getElementById('btnApplyDiagnost').addEventListener('click', () => {
     state.currentStage = 1;
     saveDraft();
     renderStage(1);
+    if (typeof syncSceneVisibility === 'function') syncSceneVisibility();
 });
 
 function analyzeDiagnost(input) {
@@ -890,6 +918,8 @@ function saveDraft() {
         const indicator = document.getElementById('saveStatus');
         if (indicator) indicator.textContent = 'Не удалось сохранить черновик — экспортируй JSON';
     }
+    if (typeof updateReadinessPanel === 'function') updateReadinessPanel();
+    if (typeof refreshDoorStates === 'function') refreshDoorStates();
 }
 
 function loadDraft() {
@@ -914,6 +944,7 @@ function loadDraft() {
 }
 
 function renderStage(stage) {
+    if (typeof closeDoorsHint === 'function') closeDoorsHint(false);
     const wizard = document.getElementById('wizard');
     wizard.innerHTML = '';
     switch (stage) {
@@ -925,6 +956,7 @@ function renderStage(stage) {
     }
     updateProgress();
     updateControls();
+    if (typeof updateReadinessPanel === 'function') updateReadinessPanel();
 }
 
 function updateProgress() {
@@ -1517,6 +1549,330 @@ function generateTypeSpecific(type, data) {
     return out;
 }
 
+// ============================================
+// V5.1: ПРОСТРАНСТВЕННАЯ СТРУКТУРА (read-only карта)
+// ============================================
+// Карта строится только из state.data при отображении Result Mode.
+// Логика включения модулей зеркалит generateTypeSpecific — тот же источник истины.
+// Никакого состояния, persistence или записи координат.
+function renderSpatialMap() {
+    const container = document.getElementById('spatialMap');
+    if (!container) return;
+    const d = state.data;
+    const type = d.type;
+    const esc = escapeHtml;
+    const truncate = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+
+    // Модули, реально входящие в саркофаг (та же логика, что в generateTypeSpecific)
+    const modules = type
+        ? MODULE_LIBRARY.modules.filter(m => m.type.includes(type)).filter(m => {
+            const required = m.required === true || (Array.isArray(m.conditional_required_for) && m.conditional_required_for.includes(type));
+            if (required) return true;
+            return d.typeSpecific && d.typeSpecific[`module_${m.id}`] === true;
+        })
+        : [];
+
+    const moduleNodes = modules.map(m => {
+        const required = m.required === true || (Array.isArray(m.conditional_required_for) && m.conditional_required_for.includes(type));
+        const content = (d.typeSpecific && d.typeSpecific[`input_${m.id}`]) || '';
+        const filled = content.trim().length > 0;
+        const state = filled ? 'filled' : (required ? 'missing-required' : 'empty');
+        return { id: m.id, name: m.name, required, filled, state };
+    });
+
+    // Опциональные блоки (реальные ключи state.data.optional / optionalText)
+    const OPTIONAL_DEFS = [
+        ['currentStatus', 'Факт. статус'], ['checklists', 'Чек-листы'], ['risks', 'Риски'],
+        ['changelog', 'История'], ['links', 'Ссылки']
+    ];
+    const optionalNodes = OPTIONAL_DEFS.map(([key, label]) => {
+        const enabled = d.optional && d.optional[key] === 'yes';
+        const text = (d.optionalText && d.optionalText[key]) || '';
+        const filled = enabled && text.trim().length > 0;
+        const state = !enabled ? 'disabled' : (filled ? 'filled' : 'empty');
+        return { key, label, enabled, filled, state };
+    });
+
+    const filledCount = moduleNodes.filter(n => n.state === 'filled').length;
+    const missingCount = moduleNodes.filter(n => n.state === 'missing-required').length;
+    const optEnabled = optionalNodes.filter(n => n.enabled).length;
+    const projectName = d.name || 'Без названия';
+    const typeName = type ? (MODULE_LIBRARY.project_types[type] || type) : 'тип не выбран';
+    const ariaLabel = `Карта структуры саркофага «${projectName}»: ${moduleNodes.length} модулей, из них ${filledCount} заполнено, ${missingCount} обязательных без содержимого, ${optEnabled} опциональных блоков включено. Только для обзора.`;
+
+    // ----- Геометрия: центр + модули по верхней дуге + опциональные блоки нижней полосой -----
+    const W = 760, H = 430, CX = 380, CY = 165;
+    const RX = 300, RY = 118;
+    const n = moduleNodes.length;
+    const COLOR = { filled: '#d8ad59', 'missing-required': '#d98572', empty: '#a9a28e', disabled: '#565b52' };
+    const EDGE = '#3a3f35';
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ariaLabel)}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">`;
+
+    // Рёбра центр → модули
+    moduleNodes.forEach((node, i) => {
+        const a = n === 1 ? Math.PI / 2 : (20 + i * (140 / (n - 1))) * Math.PI / 180;
+        const x = CX + RX * Math.cos(a), y = CY - RY * Math.sin(a);
+        node._x = x; node._y = y;
+        svg += `<line x1="${CX}" y1="${CY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${EDGE}" stroke-width="1" opacity="0.55"/>`;
+    });
+
+    // Центральный узел — проект
+    svg += `<circle cx="${CX}" cy="${CY}" r="17" fill="#171914" stroke="#d8ad59" stroke-width="1.5"/>`;
+    svg += `<text x="${CX}" y="${CY - 2}" text-anchor="middle" fill="#e8e4d8" font-size="11" font-weight="700">${esc(truncate(projectName, 20))}</text>`;
+    svg += `<text x="${CX}" y="${CY + 11}" text-anchor="middle" fill="#a9a28e" font-size="9">${esc(truncate(typeName, 22))}</text>`;
+
+    // Узлы модулей
+    moduleNodes.forEach(node => {
+        const c = COLOR[node.state];
+        svg += `<circle cx="${node._x.toFixed(1)}" cy="${node._y.toFixed(1)}" r="8" fill="${c}"/>`;
+        const labelY = node._y < CY ? node._y - 13 : node._y + 20;
+        const anchor = 'middle';
+        svg += `<text x="${node._x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" fill="#cfcabb" font-size="10">${esc(node.id)}</text>`;
+        svg += `<text x="${node._x.toFixed(1)}" y="${(labelY + 11).toFixed(1)}" text-anchor="${anchor}" fill="#8a8f85" font-size="9">${esc(truncate(node.name, 18))}</text>`;
+    });
+
+    // Опциональные блоки — нижняя полоса
+    const OY = 372;
+    svg += `<text x="20" y="${OY - 14}" fill="#8a8f85" font-size="10" font-weight="600">ОПЦИОНАЛЬНЫЕ БЛОКИ</text>`;
+    optionalNodes.forEach((node, i) => {
+        const x = 90 + i * 130;
+        const c = COLOR[node.state];
+        svg += `<line x1="${CX}" y1="${CY + 17}" x2="${x}" y2="${OY - 8}" stroke="${EDGE}" stroke-width="0.8" opacity="0.35"/>`;
+        svg += `<circle cx="${x}" cy="${OY}" r="7" fill="${c}"/>`;
+        svg += `<text x="${x}" y="${OY + 20}" text-anchor="middle" fill="#cfcabb" font-size="9">${esc(node.label)}</text>`;
+    });
+
+    // Легенда — нижняя строка, вне зоны узлов
+    const legend = [['#d8ad59', 'заполнено'], ['#a9a28e', 'пусто'], ['#d98572', 'обязательное пусто'], ['#565b52', 'выключено']];
+    let lx = 200;
+    const LY = 416;
+    legend.forEach(([color, label]) => {
+        svg += `<circle cx="${lx + 5}" cy="${LY - 3}" r="4" fill="${color}"/>`;
+        svg += `<text x="${lx + 13}" y="${LY}" fill="#8a8f85" font-size="9">${label}</text>`;
+        lx += 13 + label.length * 5.2 + 20;
+    });
+
+    svg += `</svg>`;
+    container.innerHTML = svg;
+}
+
+// ============================================
+// V5.2: ГЛУБИНА САРКОФАГА (3D-сцена + Doors of Requirements)
+// Данные: hints.js (HINTS, DOOR_REGISTRY), scene3d.js (Scene3D).
+// Сцена Construction — интерактивна; Result — read-only role="img".
+// ============================================
+let sceneConstructionApi = null;
+let sceneResultApi = null;
+let doorsHintPopup = null;
+let doorsHintScrollHandler = null;
+
+function getDoorStates() {
+    const map = {};
+    const registry = (typeof DOOR_REGISTRY !== 'undefined' && DOOR_REGISTRY) ? DOOR_REGISTRY : [];
+    const type = state.data.type;
+    const coreFilled = ['name', 'status', 'philosophy', 'purpose']
+        .every(k => String(state.data[k] || '').trim().length > 0);
+    registry.forEach(d => {
+        if (d.type === type) map[d.id] = coreFilled ? 'ready' : 'requires-input';
+        else map[d.id] = 'available';
+    });
+    return map;
+}
+
+function refreshDoorStates() {
+    const states = getDoorStates();
+    if (sceneConstructionApi && sceneConstructionApi.setDoorStates) sceneConstructionApi.setDoorStates(states);
+    if (sceneResultApi && sceneResultApi.setDoorStates) sceneResultApi.setDoorStates(states);
+}
+
+// Клик по двери в Construction Mode = выбор ветви (класса саркофага).
+function selectDoorType(type) {
+    if (!['A', 'B', 'C', 'D'].includes(type)) return;
+    if (state.data.type !== type) {
+        state.data.type = type;
+        state.data.typeSpecific = {};
+    }
+    saveDraft();
+    if (state.currentStage === 0) {
+        state.currentStage = 1;
+        saveDraft();
+        renderStage(1);
+    } else {
+        renderStage(state.currentStage);
+    }
+    refreshDoorStates();
+}
+
+function syncSceneVisibility() {
+    const host = document.getElementById('sceneConstruction');
+    if (!host) return;
+    const result = document.getElementById('result');
+    const wizard = document.getElementById('wizard');
+    const show = currentMode === 'normal'
+        && !document.body.classList.contains('landing-active')
+        && result && result.style.display === 'none'
+        && wizard && wizard.style.display !== 'none';
+    host.style.display = show ? '' : 'none';
+}
+
+function renderResultScene() {
+    if (typeof Scene3D === 'undefined' || !Scene3D.init) return;
+    const host = document.getElementById('sceneResult');
+    if (!host) return;
+    if (!sceneResultApi) {
+        sceneResultApi = Scene3D.init(host, { mode: 'result', doorStates: getDoorStates() });
+    } else if (sceneResultApi.setDoorStates) {
+        sceneResultApi.setDoorStates(getDoorStates());
+    }
+}
+
+// ---------- Doors of Requirements: popup/hint layer ----------
+function renderDoorsHintBtn(fieldId) {
+    if (typeof getHint !== 'function' || !getHint(fieldId)) return '';
+    const meta = (typeof getFieldMeta === 'function') ? getFieldMeta(fieldId) : { label: fieldId };
+    return `<button type="button" class="doors-hint-btn" data-doors-hint="${escapeHtml(fieldId)}" ` +
+        `aria-label="Двери требований: подсказка для поля «${escapeHtml(meta.label || fieldId)}»" ` +
+        `title="Что получится и в какую дверь идти дальше">🚪</button>`;
+}
+
+function doorsHintFieldLabel(fieldId) {
+    if (typeof getFieldMeta === 'function') return getFieldMeta(fieldId).label || fieldId;
+    return fieldId;
+}
+
+function positionDoorsHint(popup, anchorEl) {
+    if (!popup || !anchorEl || !anchorEl.getBoundingClientRect) return;
+    const r = anchorEl.getBoundingClientRect();
+    const pw = Math.min(340, window.innerWidth - 24);
+    let left = r.left;
+    if (left + pw > window.innerWidth - 12) left = window.innerWidth - pw - 12;
+    if (left < 12) left = 12;
+    let top = r.bottom + 8;
+    const ph = popup.offsetHeight || 220;
+    if (top + ph > window.innerHeight - 12) top = Math.max(12, r.top - ph - 8);
+    popup.style.left = left + 'px';
+    popup.style.top = top + 'px';
+    popup.style.width = pw + 'px';
+}
+
+function closeDoorsHint(restoreFocus) {
+    if (!doorsHintPopup) return;
+    const popup = doorsHintPopup;
+    doorsHintPopup = null;
+    if (doorsHintScrollHandler) {
+        window.removeEventListener('scroll', doorsHintScrollHandler, true);
+        doorsHintScrollHandler = null;
+    }
+    document.removeEventListener('click', doorsHintOutsideClick, true);
+    document.removeEventListener('keydown', doorsHintEscape, true);
+    popup.remove();
+    if (restoreFocus && popup._returnFocus && typeof popup._returnFocus.focus === 'function') {
+        popup._returnFocus.focus();
+    }
+}
+
+function doorsHintOutsideClick(e) {
+    if (!doorsHintPopup) return;
+    if (doorsHintPopup.contains(e.target)) return;
+    // клик по полю-владельцу не закрывает (focusin переоткроет при необходимости)
+    if (doorsHintPopup._anchor && doorsHintPopup._anchor.contains(e.target)) return;
+    closeDoorsHint(false);
+}
+
+function doorsHintEscape(e) {
+    if (e.key === 'Escape' && doorsHintPopup) {
+        e.stopPropagation();
+        closeDoorsHint(true);
+    }
+}
+
+function showDoorsHint(fieldId, anchorEl) {
+    if (typeof getHint !== 'function') return;
+    const hint = getHint(fieldId);
+    if (!hint) return;
+    // toggle: повторный вызов по тому же полю закрывает
+    if (doorsHintPopup && doorsHintPopup.dataset.field === fieldId) {
+        closeDoorsHint(false);
+        return;
+    }
+    closeDoorsHint(false);
+
+    const label = doorsHintFieldLabel(fieldId);
+    const popup = document.createElement('div');
+    popup.className = 'doors-hint-popup';
+    popup.dataset.field = fieldId;
+    popup.setAttribute('role', 'dialog');
+    popup.setAttribute('aria-modal', 'false');
+    popup.setAttribute('aria-label', `Двери требований: ${label}`);
+    popup.setAttribute('aria-live', 'polite');
+    popup._anchor = anchorEl || null;
+    popup._returnFocus = document.activeElement;
+
+    const door = (hint.nextDoor && typeof DOOR_REGISTRY !== 'undefined')
+        ? DOOR_REGISTRY.find(d => d.id === hint.nextDoor) : null;
+
+    popup.innerHTML =
+        `<div class="doors-hint-head">🚪 ДВЕРИ ТРЕБОВАНИЙ · ${escapeHtml(label)}</div>` +
+        `<p class="doors-hint-desc">${escapeHtml(hint.description)}</p>` +
+        `<div class="doors-hint-examples"><b>Максимальный результат:</b><ul>` +
+        hint.examples.map(ex => `<li>${escapeHtml(ex)}</li>`).join('') +
+        `</ul></div>` +
+        (door ? `<div class="doors-hint-nextrow"><span>Дальше: дверь «${escapeHtml(door.title)}»</span>` +
+            `<button type="button" class="doors-hint-next" data-next-door="${escapeHtml(door.id)}">Подсветить дверь</button></div>` : '') +
+        `<button type="button" class="doors-hint-close">Закрыть</button>`;
+
+    // вставляем рядом с якорем — Tab-порядок естественный
+    const host = (anchorEl && anchorEl.closest) ? (anchorEl.closest('.question') || anchorEl) : document.body;
+    if (host.parentNode) host.insertAdjacentElement('afterend', popup);
+    else document.body.appendChild(popup);
+
+    popup.querySelector('.doors-hint-close').addEventListener('click', () => closeDoorsHint(true));
+    const nextBtn = popup.querySelector('.doors-hint-next');
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            const doorId = nextBtn.dataset.nextDoor;
+            if (sceneConstructionApi && sceneConstructionApi.highlightDoor) sceneConstructionApi.highlightDoor(doorId);
+            if (sceneResultApi && sceneResultApi.highlightDoor) sceneResultApi.highlightDoor(doorId);
+            closeDoorsHint(false);
+        });
+    }
+
+    positionDoorsHint(popup, anchorEl);
+    doorsHintScrollHandler = () => positionDoorsHint(popup, anchorEl);
+    window.addEventListener('scroll', doorsHintScrollHandler, true);
+    document.addEventListener('click', doorsHintOutsideClick, true);
+    document.addEventListener('keydown', doorsHintEscape, true);
+    doorsHintPopup = popup;
+}
+
+// Определяет hint-field для DOM-элемента (input/textarea/radio/checkbox/btn)
+function hintFieldForElement(el) {
+    if (!el || typeof el !== 'object') return null;
+    if (el.dataset && el.dataset.doorsHint) return el.dataset.doorsHint;
+    if (typeof HINT_BY_FIELD === 'undefined') return null;
+    const id = el.id || '';
+    if (id && HINT_BY_FIELD[id]) return id;
+    if (id.startsWith('input_')) {
+        const m = id.slice(6);
+        if (HINT_BY_FIELD[m]) return m;
+    }
+    if (id.startsWith('check_')) {
+        const m = id.slice(6);
+        if (HINT_BY_FIELD[m]) return m;
+    }
+    if (id.startsWith('opttext_')) {
+        const f = 'opt-' + id.slice(8);
+        if (HINT_BY_FIELD[f]) return f;
+    }
+    if (el.name && HINT_BY_FIELD[el.name]) return el.name;
+    if (el.closest) {
+        const mc = el.closest('.module-card');
+        if (mc && mc.dataset.module && HINT_BY_FIELD[mc.dataset.module]) return mc.dataset.module;
+    }
+    return null;
+}
+
 // Навигация
 // ============================================
 // НАВИГАЦИЯ И ОБРАБОТЧИКИ
@@ -1548,6 +1904,10 @@ document.getElementById('btnGenerate').addEventListener('click', () => {
         document.getElementById('wizard').style.display = 'none';
         document.querySelector('.controls').style.display = 'none';
         document.getElementById('result').style.display = 'block';
+        if (typeof updateReadinessPanel === 'function') updateReadinessPanel();
+        if (typeof renderSpatialMap === 'function') renderSpatialMap();
+        if (typeof renderResultScene === 'function') renderResultScene();
+        if (typeof syncSceneVisibility === 'function') syncSceneVisibility();
         window._generatedShort = short;
         window._generatedFull = full;
         
@@ -1645,6 +2005,7 @@ document.getElementById('importJSONFile')?.addEventListener('change', async even
         document.getElementById('wizard').style.display = 'block';
         document.querySelector('.controls').style.display = 'flex';
         renderStage(0);
+        if (typeof syncSceneVisibility === 'function') syncSceneVisibility();
         alert('Проект импортирован. Проверь данные перед генерацией.');
     } catch (error) {
         alert(`Не удалось импортировать JSON: ${error.message}`);
@@ -1763,6 +2124,16 @@ document.getElementById('wizard').addEventListener('click', (e) => {
         return;
     }
 
+    // 4.5. Кнопки «Двери требований» (🚪) — V5.2
+    const doorsHintBtn = e.target.closest('.doors-hint-btn');
+    if (doorsHintBtn) {
+        e.preventDefault();
+        const fieldId = doorsHintBtn.dataset.doorsHint;
+        const anchor = doorsHintBtn.closest('.question') || doorsHintBtn;
+        if (typeof showDoorsHint === 'function') showDoorsHint(fieldId, anchor);
+        return;
+    }
+
     // 5. Опции Да/Нет
     const yn = e.target.closest('.yes-no-option');
     if (!yn) return;
@@ -1796,6 +2167,16 @@ document.getElementById('wizard').addEventListener('click', (e) => {
     }
 
     saveDraft();
+});
+
+// V5.2: авто-подсказка при фокусе на поле с hint-данными (не блокирует ввод)
+document.getElementById('wizard').addEventListener('focusin', (e) => {
+    if (typeof hintFieldForElement !== 'function' || typeof showDoorsHint !== 'function') return;
+    if (e.target.classList && e.target.classList.contains('doors-hint-btn')) return;
+    const fieldId = hintFieldForElement(e.target);
+    if (!fieldId) return;
+    const anchor = e.target.closest('.question') || e.target;
+    showDoorsHint(fieldId, anchor);
 });
 
 document.getElementById('wizard').addEventListener('change', (e) => {
@@ -2202,8 +2583,197 @@ function insertPreset(fieldId, content) {
 }
 
 // ============================================
+// READINESS PANEL (V1 — информационная, без блокировки)
+// ============================================
+// Session-only состояние сворачивания: без localStorage/sessionStorage.
+let readinessCollapsed = false;
+let readinessLastSignature = null;
+let readinessLastResult = null;
+
+function readinessPanelVisible() {
+    const result = document.getElementById('result');
+    // currentMode — единственный авторитет режима; wizard.style.display
+    // не проверяем: setActiveMode() вызывается до переключения display
+    // в mode-обработчиках, а result hidden покрывает экран генерации.
+    return currentMode === 'normal'
+        && !document.body.classList.contains('landing-active')
+        && result && result.style.display === 'none';
+}
+
+function updateReadinessPanel() {
+    if (typeof computeReadiness !== 'function') return;
+    const panel = document.getElementById('readinessPanel');
+    if (!panel) return;
+    const visible = readinessPanelVisible();
+    panel.hidden = !visible;
+    if (!visible) {
+        readinessLastSignature = null;
+        readinessLastResult = null;
+        return;
+    }
+    const result = computeReadiness(state.data, MODULE_LIBRARY, OPTIONAL_TEMPLATES, state.currentStage);
+    readinessLastResult = result;
+    updateReadinessHeader(result);
+    // DOM body перерисовываем только при изменении сигнатуры — без лишних re-render.
+    const signature = JSON.stringify({
+        p: result.percent,
+        s: result.components.map(c => c.id + ':' + c.status).join('|'),
+        r: result.remarks.length,
+        b: result.blockers.length
+    });
+    if (signature === readinessLastSignature) return;
+    readinessLastSignature = signature;
+    renderReadinessBody(result);
+}
+
+function updateReadinessHeader(result) {
+    const percentEl = document.getElementById('readinessPercent');
+    const countsEl = document.getElementById('readinessCounts');
+    const barEl = document.getElementById('readinessBar');
+    const fillEl = document.getElementById('readinessBarFill');
+    if (percentEl) percentEl.textContent = result.percent + '%';
+    if (countsEl) countsEl.textContent = result.completedCount + ' / ' + result.totalCount;
+    if (fillEl) fillEl.style.width = result.percent + '%';
+    if (barEl) barEl.setAttribute('aria-valuenow', String(result.percent));
+}
+
+function readinessStatusBadge(status) {
+    if (status === 'COMPLETED') return '<span class="readiness-badge done">✓</span>';
+    if (status === 'IN_PROGRESS') return '<span class="readiness-badge progress">◐</span>';
+    return '<span class="readiness-badge todo">○</span>';
+}
+
+function renderReadinessBody(result) {
+    const blockersEl = document.getElementById('readinessBlockers');
+    const requiredEl = document.getElementById('readinessRequired');
+    const optionalEl = document.getElementById('readinessOptional');
+    const remarksEl = document.getElementById('readinessRemarks');
+    if (!blockersEl || !requiredEl || !optionalEl || !remarksEl) return;
+
+    blockersEl.innerHTML = result.blockers.length
+        ? '<div class="readiness-group readiness-blockers">⚠ ' + result.blockers.map(escapeHtml).join('<br>⚠ ') + '</div>'
+        : '';
+
+    const coreAndRequired = result.components.filter(c => c.kind !== 'optional');
+    const optionalActive = result.components.filter(c => c.kind === 'optional');
+
+    requiredEl.innerHTML = coreAndRequired.length
+        ? '<div class="readiness-group">Обязательные и базовые</div>' +
+          coreAndRequired.map(renderReadinessItem).join('')
+        : '';
+
+    optionalEl.innerHTML = optionalActive.length
+        ? '<div class="readiness-group">Опциональные (активные)</div>' +
+          optionalActive.map(renderReadinessItem).join('')
+        : '';
+
+    remarksEl.innerHTML = result.remarks.length
+        ? '<div class="readiness-group readiness-remarks">Примечания</div>' +
+          result.remarks.map(r => '<div class="readiness-remark">' + escapeHtml(r) + '</div>').join('')
+        : '';
+}
+
+function renderReadinessItem(c) {
+    const reasonTitle = c.reasons && c.reasons.length ? ' title="' + escapeHtml(c.reasons.join(', ')) + '"' : '';
+    return '<button type="button" class="readiness-item status-' + c.status.toLowerCase() + '"' +
+        ' data-readiness-id="' + escapeHtml(c.id) + '"' + reasonTitle + '>' +
+        readinessStatusBadge(c.status) +
+        '<span class="readiness-item-label">' + escapeHtml(c.label) + '</span>' +
+        '<span class="readiness-item-stage">шаг ' + (c.stage + 1) + '</span>' +
+        '</button>';
+}
+
+function goToReadinessTarget(componentId) {
+    if (!readinessLastResult) return;
+    const comp = readinessLastResult.components.find(c => c.id === componentId);
+    if (!comp || !comp.target) return;
+    saveCurrentStage();
+    if (state.currentStage !== comp.target.stage) {
+        state.currentStage = comp.target.stage;
+        saveDraft();
+        renderStage(state.currentStage);
+    }
+    requestAnimationFrame(() => {
+        const el = document.querySelector(comp.target.selector);
+        if (el) {
+            el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            if (typeof el.focus === 'function') el.focus({ preventScroll: true });
+        }
+    });
+}
+
+function toggleReadinessPanel() {
+    readinessCollapsed = !readinessCollapsed;
+    const panel = document.getElementById('readinessPanel');
+    const body = document.getElementById('readinessBody');
+    const btn = document.getElementById('readinessToggle');
+    if (panel) panel.classList.toggle('collapsed', readinessCollapsed);
+    if (body) body.hidden = readinessCollapsed;
+    if (btn) {
+        btn.setAttribute('aria-expanded', String(!readinessCollapsed));
+        btn.textContent = readinessCollapsed ? '+' : '−';
+    }
+}
+
+// Единый делегированный listener: toggle + переходы к компонентам.
+(function bindReadinessPanel() {
+    const panel = document.getElementById('readinessPanel');
+    if (!panel) return;
+    panel.addEventListener('click', (e) => {
+        if (e.target.closest('#readinessToggle')) {
+            toggleReadinessPanel();
+            return;
+        }
+        const item = e.target.closest('.readiness-item');
+        if (item && item.dataset.readinessId) {
+            goToReadinessTarget(item.dataset.readinessId);
+        }
+    });
+})();
+
+// ============================================
+// V5.2: ИНИЦИАЛИЗАЦИЯ СЦЕНЫ САРКОФАГА
+// ============================================
+(function initV52Scenes() {
+    if (typeof Scene3D !== 'undefined' && Scene3D.init) {
+        const cHost = document.getElementById('sceneConstruction');
+        if (cHost) {
+            // V6.2: Spatial Shell (ES module, async load). Falls back to legacy Scene3D on failure.
+            import('./spatial/main.js').then(m => {
+                if (sceneConstructionApi) return; // already initialized
+                sceneConstructionApi = m.initSpatialScene(cHost, {
+                    mode: 'construction',
+                    onSelect: (type) => selectDoorType(type),
+                    doorStates: getDoorStates()
+                });
+                refreshDoorStates();
+                syncSceneVisibility();
+            }).catch(err => {
+                console.error('V6.2 spatial shell unavailable, using legacy Scene3D:', err);
+                if (sceneConstructionApi) return;
+                sceneConstructionApi = Scene3D.init(cHost, {
+                    mode: 'construction',
+                    onSelect: (type) => selectDoorType(type),
+                    doorStates: getDoorStates()
+                });
+                refreshDoorStates();
+            });
+        }
+        const rHost = document.getElementById('sceneResult');
+        if (rHost) {
+            sceneResultApi = Scene3D.init(rHost, {
+                mode: 'result',
+                doorStates: getDoorStates()
+            });
+        }
+    }
+    syncSceneVisibility();
+    refreshDoorStates();
+})();
+
+// ============================================
 // ИНИЦИАЛИЗАЦИЯ
 // ============================================
 loadDraft();
 renderStage(state.currentStage);
-showOnboardingModal();
+if (!document.body.classList.contains('landing-active')) showOnboardingModal();

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Создавайте и сохраняйте структурированные знания для любого проекта или области.">
+  <title>Саркофаг · Конструктор знаний</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="universal-constructor.css">
+  <script src="vendor/jszip-3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div class="uc-shell">
+    <aside class="uc-sidebar" aria-label="Навигация конструктора">
+      <a class="uc-brand" href="index.html"><span class="uc-mark" aria-hidden="true">◎</span><span><b>SARCOPHAGUS</b><small>КОНСТРУКТОР ЗНАНИЙ</small></span></a>
+      <nav id="workspace-nav" class="uc-nav" aria-label="Разделы рабочего пространства">
+        <button type="button" class="uc-nav-item active" data-section="dashboard" aria-current="page">Обзор</button>
+        <button type="button" class="uc-nav-item" data-section="project">Проект</button>
+        <button type="button" class="uc-nav-item" data-section="domain">Модель предметной области</button>
+        <button type="button" class="uc-nav-item" data-section="knowledge">Знания</button>
+        <button type="button" class="uc-nav-item" data-section="evidence">Доказательства</button>
+        <button type="button" class="uc-nav-item" data-section="relationships">Связи</button>
+        <button type="button" class="uc-nav-item" data-section="decisions">Решения и действия</button>
+        <button type="button" class="uc-nav-item" data-section="quality">Качество</button>
+        <button type="button" class="uc-nav-item" data-section="portability">Импорт и экспорт</button>
+      </nav>
+      <div class="uc-sidebar-foot"><span class="uc-live-dot"></span><span>Локальное рабочее пространство</span><small>Данные хранятся только в этом браузере</small></div>
+    </aside>
+
+    <main class="uc-main">
+      <header class="uc-topbar">
+        <div><p class="uc-eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО ЗНАНИЙ</p><h1 id="page-title">Ваши проекты</h1></div>
+        <div class="uc-top-actions"><span id="save-state" class="uc-save-state">Готово</span><button id="new-project-open" class="uc-button primary" type="button">＋ Новый саркофаг</button></div>
+      </header>
+      <div id="notice" class="uc-notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="section-dashboard" class="uc-section" aria-labelledby="page-title">
+        <div class="uc-hero"><div><p class="uc-eyebrow">ПРОСТРАНСТВО ДЛЯ ЛЮБОЙ ТЕМЫ</p><h2>Создайте систему знаний вокруг вашего проекта.</h2><p>Начните с собственной предметной области, определите её словарь и связывайте утверждения с их источниками и доказательствами.</p></div><button class="uc-button primary" type="button" data-action="new-project">Создать проект <span aria-hidden="true">→</span></button></div>
+        <div id="workspace-summary" class="uc-stat-grid"></div>
+        <div class="uc-section-heading"><div><p class="uc-eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</p><h2>Проекты</h2></div><label class="uc-check-inline"><input id="show-archived" type="checkbox"> Показывать архивные</label></div>
+        <div id="project-list" class="uc-project-grid"></div>
+      </section>
+
+      <div class="uc-canvas" id="uc-canvas">
+      <section id="section-project" class="uc-section" hidden>
+        <div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">ОСНОВА ПРОЕКТА</p><h2>Название, цели и контекст</h2></div><button id="save-project" class="uc-button primary" type="button">Сохранить проект</button></div>
+          <div class="uc-form-grid">
+            <label>Название проекта<input id="project-name" maxlength="240" required></label>
+            <label>Основная предметная область<input id="project-domain" maxlength="180" placeholder="Опишите тему своими словами"></label>
+            <label class="span-2">Дополнительные области<small>Одна область на строку</small><textarea id="project-domains" rows="3"></textarea></label>
+            <label class="span-2">Описание<textarea id="project-description" rows="3"></textarea></label>
+            <label>Цели <small>Одна цель на строку</small><textarea id="project-objectives" rows="5"></textarea></label>
+            <label>Контекст в формате JSON<small>Специфичные для проекта данные, отдельно от основных полей</small><textarea id="project-context" rows="5" spellcheck="false"></textarea></label>
+            <label class="span-2">Метаданные областей в формате JSON по идентификатору области <small>Необязательные данные проекта, проверяемые моделью каждой зарегистрированной области</small><textarea id="project-domain-metadata" rows="5" spellcheck="false"></textarea></label>
+            <label class="span-2">Инструкции по восстановлению<textarea id="project-recovery" rows="3" placeholder="Как восстановить этот проект, если локальная копия будет утеряна?"></textarea></label>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-domain" class="uc-section" hidden>
+        <div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">МОДЕЛЬ ПРЕДМЕТНОЙ ОБЛАСТИ</p><h2>Определите язык этого проекта</h2><p class="uc-muted">Эти определения хранятся в расширении проекта и не добавляют предположений предметной области в ядро.</p></div><button id="save-domain-model" class="uc-button primary" type="button">Сохранить модель области</button></div>
+          <div class="uc-form-grid">
+            <label>Идентификатор области<input id="domain-model-id" placeholder="например, marine-acoustics.v1"></label>
+            <label>Версия области<input id="domain-model-version" value="1.0.0"></label>
+            <label class="span-2">Классификации знаний<textarea id="domain-classifications" rows="5" placeholder="По одной на строку: идентификатор | название | описание | допускает проверку (true/false)"></textarea><small>Примеры — лишь подсказки; добавляйте любые нужные идентификаторы. Новые пользовательские классификации учитываются в покрытии проверкой, если не указано false.</small></label>
+            <label class="span-2">Описания сущностей<textarea id="domain-entities" rows="4" placeholder="По одной на строку: идентификатор | название | описание"></textarea></label>
+            <label class="span-2">Типы связей<textarea id="domain-relations" rows="5" placeholder="По одной на строку: идентификатор | название | тип источника | тип цели"></textarea><small>Типы концов: PROJECT, KNOWLEDGE, EVIDENCE, ACTION.</small></label>
+            <label class="span-2">Терминология<textarea id="domain-terms" rows="4" placeholder="По одной на строку: термин | определение"></textarea></label>
+            <label class="span-2">Обязательные поля метаданных<textarea id="domain-required-fields" rows="2" placeholder="По одному имени обязательного поля на строку"></textarea><small>Необязательное правило валидации предметной области для метаданных этой области.</small></label>
+          </div>
+          <div class="uc-divider"></div><div class="uc-panel-heading compact"><div><h3>Зарегистрированные структуры</h3><p class="uc-muted">Неизвестные импортированные структуры сохраняются и показаны здесь для проверки.</p></div></div><div id="domain-model-preview" class="uc-record-list"></div>
+        </div>
+      </section>
+
+      <section id="section-knowledge" class="uc-section" hidden>
+        <div class="uc-two-column"><div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">ЗАПИСЬ ЗНАНИЯ</p><h2 id="knowledge-form-title">Добавить утверждение</h2></div></div>
+            <form id="knowledge-form" class="uc-form-grid">
+              <input id="knowledge-id" type="hidden">
+              <label>Название<input id="knowledge-title" maxlength="240" required></label>
+              <label>Классификация<select id="knowledge-kind"></select></label>
+              <label class="span-2">Содержание<textarea id="knowledge-content" rows="7" required></textarea></label>
+              <label>Происхождение<select id="knowledge-origin"><option value="USER_INPUT">Введено пользователем</option><option value="EXTERNAL_SOURCE">Внешний источник</option><option value="IMPORTED">Импортировано</option><option value="AI_SUGGESTION">Предложено ИИ</option><option value="SYSTEM_DERIVED">Сформировано системой</option></select></label>
+              <label>Описание источника<input id="knowledge-source" maxlength="1000" placeholder="Цитата, человек, документ или процесс"></label>
+              <label class="uc-check-inline"><input id="knowledge-requires-evidence" type="checkbox"> Эта запись требует подтверждающих доказательств</label>
+              <label class="span-2">Данные предметной области в формате JSON<textarea id="knowledge-extension" rows="3" spellcheck="false">{}</textarea></label>
+              <div class="span-2 uc-form-actions"><button class="uc-button primary" type="submit">Сохранить запись</button><button id="knowledge-cancel" class="uc-button quiet" type="button" hidden>Отменить правку</button></div>
+            </form>
+          </div><div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">ЗНАНИЯ ПРОЕКТА</p><h2>Записи</h2></div><label class="uc-inline-label">Фильтр<select id="knowledge-filter"><option value="ALL">Все классификации</option><option value="UNVERIFIED">Непроверенные</option><option value="AI_SUGGESTION">Предложения ИИ</option></select></label></div><div id="knowledge-list" class="uc-record-list"></div></div></div>
+      </section>
+
+      <section id="section-evidence" class="uc-section" hidden>
+        <div class="uc-two-column"><div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">ИСХОДНЫЙ МАТЕРИАЛ</p><h2 id="evidence-form-title">Добавить доказательство</h2></div></div>
+            <form id="evidence-form" class="uc-form-grid">
+              <input id="evidence-id" type="hidden">
+              <label>Тип доказательства<input id="evidence-type" maxlength="120" placeholder="Любая удобная классификация" required></label>
+              <label>Ссылка на источник<input id="evidence-source" maxlength="2000" placeholder="URL, идентификатор документа или цитата"></label>
+              <label class="span-2">Описание<textarea id="evidence-description" rows="4" required></textarea></label>
+              <label>Связать со знанием<select id="evidence-record"></select></label>
+              <label>Связь<select id="evidence-relation"><option value="SUPPORTS">Подтверждает</option><option value="CHALLENGES">Оспаривает</option></select></label>
+              <div class="span-2 uc-form-actions"><button class="uc-button primary" type="submit">Добавить доказательство</button><button id="evidence-cancel" class="uc-button quiet" type="button" hidden>Отменить правку</button></div>
+            </form>
+          </div><div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">РЕЕСТР ДОКАЗАТЕЛЬСТВ</p><h2>Доказательства и состояние проверки</h2></div></div><div id="evidence-list" class="uc-record-list"></div></div></div>
+      </section>
+
+      <section id="section-relationships" class="uc-section" hidden>
+        <div class="uc-two-column"><div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">СОХРАНЁННЫЕ СВЯЗИ</p><h2>Создать связь</h2></div></div>
+            <form id="relationship-form" class="uc-form-grid">
+              <input id="relationship-id" type="hidden">
+              <label>Источник<select id="relationship-source"></select></label>
+              <label>Тип связи<select id="relationship-type"></select></label>
+              <label>Цель<select id="relationship-target"></select></label>
+              <label>Описание<input id="relationship-description" maxlength="500"></label>
+              <label class="span-2">Происхождение<input id="relationship-provenance" value="Связь указана пользователем"></label>
+              <div class="span-2 uc-form-actions"><button class="uc-button primary" type="submit">Создать связь</button></div>
+            </form>
+          </div><div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">ГРАФ СВЯЗЕЙ</p><h2>Проверенные связи</h2><p class="uc-muted">Каждая отображаемая связь — это сохранённая сущность. Черновики и отклонённые записи на схеме не рисуются.</p></div></div><div id="relationship-list" class="uc-record-list"></div></div></div>
+      </section>
+
+      <section id="section-decisions" class="uc-section" hidden>
+        <div class="uc-three-column">
+          <div class="uc-panel"><p class="uc-eyebrow">ЗАПИСЬ РЕШЕНИЯ</p><h2>Зафиксировать решение</h2><form id="decision-form" class="uc-form-stack"><label>Название решения<input id="decision-title" required></label><label>Обоснование<textarea id="decision-rationale" rows="3"></textarea></label><label>Альтернативы<textarea id="decision-alternatives" rows="3" placeholder="Одна альтернатива на строку"></textarea></label><label>Выбранный вариант<input id="decision-selected"></label><label>Последствия<textarea id="decision-consequences" rows="3"></textarea></label><button class="uc-button primary" type="submit">Сохранить решение</button></form></div>
+          <div class="uc-panel"><p class="uc-eyebrow">ОГРАНИЧЕНИЕ И РИСК</p><h2>Зафиксировать ограничение или риск</h2><form id="risk-form" class="uc-form-stack"><label>Вид<select id="risk-kind"><option value="CONSTRAINT">Ограничение</option><option value="RISK">Риск</option></select></label><label>Название<input id="risk-title" required></label><label>Описание<textarea id="risk-description" rows="3" required></textarea></label><label>Важность / влияние<input id="risk-impact"></label><label>Мера или граница<textarea id="risk-response" rows="3"></textarea></label><button class="uc-button primary" type="submit">Сохранить запись</button></form></div>
+          <div class="uc-panel"><p class="uc-eyebrow">ВОПРОСЫ, ПЛАНЫ И ЗАДАЧИ</p><h2>Держите работу в порядке</h2><form id="question-form" class="uc-form-stack"><label>Открытый вопрос<input id="question-text" required></label><button class="uc-button secondary" type="submit">Добавить вопрос</button></form><div class="uc-divider"></div><form id="action-form" class="uc-form-stack"><input id="action-id" type="hidden"><label>Задача или план<input id="action-title" required></label><label>Описание<textarea id="action-description" rows="3"></textarea></label><label>Срок<input id="action-due" type="date"></label><label class="uc-check-inline"><input id="action-due-clear" type="checkbox"> Сбросить срок</label><small id="action-due-hint" class="uc-muted"></small><div class="uc-form-actions"><button class="uc-button primary" type="submit">Добавить задачу</button><button id="action-cancel" class="uc-button quiet" type="button" hidden>Отменить правку</button></div></form></div>
+        </div><div class="uc-panel uc-spaced"><div class="uc-panel-heading"><div><p class="uc-eyebrow">РЕЕСТР ПРОЕКТА</p><h2>Решения, ограничения, риски, вопросы и действия</h2></div></div><div id="decision-list" class="uc-record-list"></div></div>
+      </section>
+
+      <section id="section-quality" class="uc-section" hidden>
+        <div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">КАЧЕСТВО БЕЗ ОЦЕНКИ ИСТИННОСТИ</p><h2>Показатели качества проекта</h2><p class="uc-muted">Они показывают, что зафиксировано и проверено. Они не утверждают, что утверждение истинно.</p></div></div><div id="quality-grid" class="uc-quality-grid"></div></div>
+      </section>
+
+      <section id="section-portability" class="uc-section" hidden>
+        <div class="uc-two-column"><div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">ПЕРЕНОСИМОЙ САРКОФАГ</p><h2>Экспортировать канонический проект</h2><p class="uc-muted">Канонический JSON — основной формат. Два Markdown-файла — читаемые представления того же проверенного снимка.</p></div></div><button id="download-zip" class="uc-button primary" type="button">Скачать ZIP из четырёх файлов</button><button id="download-backup" class="uc-button secondary uc-spaced-small" type="button">Скачать резервную копию JSON</button><div id="export-preview" class="uc-export-preview"></div>
+          </div><div class="uc-panel"><div class="uc-panel-heading"><div><p class="uc-eyebrow">БЕЗОПАСНОЕ ВОССТАНОВЛЕНИЕ</p><h2>Проверить архив или копию</h2><p class="uc-muted">Импорт сначала проверяется. Дублирующиеся идентификаторы проектов отклоняются, пока вы явно не подтвердите замену после резервного копирования.</p></div></div><label class="uc-file-drop">Выберите ZIP-архив или резервную копию JSON<input id="import-file" type="file" accept=".zip,.json,application/zip,application/json"></label><div id="import-preview" class="uc-import-preview" aria-live="polite"></div><div id="import-actions" class="uc-form-actions" hidden><label class="uc-check-inline"><input id="replace-confirm" type="checkbox"> Я проверил резервную копию существующего проекта и хочу его заменить</label><button id="apply-import" class="uc-button danger" type="button">Подтвердить импорт</button></div>
+          </div></div>
+        <div class="uc-panel uc-spaced"><div class="uc-panel-heading"><div><p class="uc-eyebrow">ЛОКАЛЬНЫЕ ТОЧКИ ВОССТАНОВЛЕНИЯ</p><h2>Резервные копии перед заменой</h2></div></div><div id="backup-list" class="uc-record-list"></div></div>
+      </section>
+
+      <div class="sp-host" id="sp-host"></div>
+      <div class="sp-dock" id="sp-dock"></div>
+      </div>
+
+      <footer class="uc-footer">Конструктор саркофагов · Локальное рабочее пространство · Импортируемое содержимое считается недоверенными данными<br>Контактные данные поддержки уточняются</footer>
+    </main>
+  </div>
+
+  <dialog id="new-project-dialog" class="uc-dialog">
+    <form id="new-project-form" method="dialog" class="uc-dialog-card">
+      <div class="uc-panel-heading"><div><p class="uc-eyebrow">НОВОЕ ПРОСТРАНСТВО ЗНАНИЙ</p><h2>Создать саркофаг</h2></div><button class="uc-icon-button" type="button" value="cancel" aria-label="Закрыть диалог">×</button></div>
+      <label>Название проекта<input id="new-name" maxlength="240" required autofocus></label>
+      <label>Основная предметная область<input id="new-domain" maxlength="180" placeholder="Тема, которую вы определяете"></label>
+      <label>Дополнительные области<textarea id="new-domains" rows="2" placeholder="Одна область на строку"></textarea></label>
+      <label>Описание<textarea id="new-description" rows="3"></textarea></label>
+      <label>Цели<textarea id="new-objectives" rows="3" placeholder="Одна цель на строку"></textarea></label>
+      <label>Контекст в формате JSON<textarea id="new-context" rows="3" spellcheck="false">{}</textarea></label>
+      <div class="uc-dialog-actions"><button class="uc-button quiet" type="button" value="cancel">Отмена</button><button id="create-project" class="uc-button primary" type="submit" value="create">Создать пространство</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="universal-constructor.js"></script>
+</body>
+</html>
